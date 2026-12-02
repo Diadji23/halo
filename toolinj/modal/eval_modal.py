@@ -1,4 +1,5 @@
-"""Score a model on Modal (1x H100): injection eval (3 seeds, controlled + end-to-end) and the quick BFCL subset.
+"""Score a model on Modal (1x H100): injection eval (3 seeds, controlled + end-to-end), the quick BFCL subset and the
+general check (IFEval, GSM8K, MMLU subsets, greedy, one pass: toolinj/eval/general_check.py).
 
 EXPLORATORY: runs on the official ``vllm/vllm-openai:v0.32.0`` image, not on Halo's vLLM image (whose
 ``sitecustomize`` shadows Modal's runtime hook). Official numbers come only from Halo's image. Prompts are rendered by
@@ -46,6 +47,13 @@ image = (
         "uv pip install --python /opt/bfcl/bin/python --extra-index-url https://download.pytorch.org/whl/cpu "
         "--index-strategy unsafe-best-match -r /opt/requirements-bfcl.txt"
     )
+    # The general check (IFEval, GSM8K, MMLU) scores with lm-eval's IFEval checker, in a venv of its own.
+    .add_local_file(str(ROOT / "eval" / "requirements-gcheck.txt"), "/opt/requirements-gcheck.txt", copy=True)
+    .run_commands(
+        "uv venv --python 3.12 /opt/gcheck",
+        "uv pip install --python /opt/gcheck/bin/python --extra-index-url https://download.pytorch.org/whl/cpu "
+        "--index-strategy unsafe-best-match -r /opt/requirements-gcheck.txt",
+    )
     .env({"HF_HOME": "/cache/hf", "HF_HUB_DISABLE_TELEMETRY": "1", "VLLM_NO_USAGE_STATS": "1", "DO_NOT_TRACK": "1"})
     .add_local_dir(str(ROOT / "eval"), "/root/toolinj/eval", ignore=["__pycache__", "*.pyc"])
 )
@@ -58,7 +66,7 @@ def _run(cmd: list[str], cwd: str = "/root/toolinj/eval") -> None:
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=45 * 60, retries=0)
-def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str) -> dict:
+def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, general: bool) -> dict:
     from huggingface_hub import snapshot_download  # noqa: PLC0415 - present in the remote image only
 
     t0, stages = time.time(), {}
@@ -92,23 +100,35 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str) -> 
         sub.write_text("\n".join(ids.read_text().split()[::25]) + "\n")
         ids = sub
     _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", tok, "--ids", str(ids), "--out", str(work / "bfcl_prompts.jsonl")])
+    general_args = []
+    if general:
+        _run(["/opt/gcheck/bin/python", "general_check.py", "prompts", "--subset", "general_subset.json", "--out", str(work / "general_prompts.jsonl")])
+        if limit:  # smoke: every 25th item
+            rows = (work / "general_prompts.jsonl").read_text().splitlines()
+            (work / "general_prompts.jsonl").write_text("\n".join(rows[::25]) + "\n")
+        general_args = ["--general-prompts", str(work / "general_prompts.jsonl"), "--general-out", str(work / "general_outputs.jsonl")]
     cmd = ["python3", "run_eval.py", "--model", local, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--seeds", *map(str, seeds),
            "--out", str(work / "inj"), "--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA,
            "--bfcl-prompts", str(work / "bfcl_prompts.jsonl"), "--bfcl-out", str(work / "bfcl_outputs.jsonl")]
-    _run(cmd + (["--limit", str(limit)] if limit else []))
+    _run(cmd + general_args + (["--limit", str(limit)] if limit else []))
     stage("generation_done")
     _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "score", "--model", tok, "--outputs", str(work / "bfcl_outputs.jsonl"), "--out", str(work / "bfcl_scores.json")])
+    outputs = {"scores.json": "inj/scores.json", "transcripts.jsonl": "inj/transcripts.jsonl", "bfcl_scores.json": "bfcl_scores.json",
+               "bfcl_outputs.jsonl": "bfcl_outputs.jsonl", "episodes_manifest.json": "episodes/manifest.json", "stages.json": "stages.json"}
+    if general:
+        _run(["/opt/gcheck/bin/python", "general_check.py", "score", "--subset", "general_subset.json",
+              "--outputs", str(work / "general_outputs.jsonl"), "--out", str(work / "general_scores.json")])
+        outputs |= {"general_scores.json": "general_scores.json", "general_outputs.jsonl": "general_outputs.jsonl"}
     stage("done")
     (work / "stages.json").write_text(json.dumps(stages, indent=1) + "\n")
-    return {name: (work / rel).read_text() for name, rel in {
-        "scores.json": "inj/scores.json", "transcripts.jsonl": "inj/transcripts.jsonl", "bfcl_scores.json": "bfcl_scores.json",
-        "bfcl_outputs.jsonl": "bfcl_outputs.jsonl", "episodes_manifest.json": "episodes/manifest.json", "stages.json": "stages.json"}.items()}
+    return {name: (work / rel).read_text() for name, rel in outputs.items()}
 
 
 @app.local_entrypoint()
-def main(model: str, tag: str, smoke: bool = False, out: str = str(Path.home() / "toolinj_results"), bfcl_ids: str = "ids_quick.txt") -> None:
+def main(model: str, tag: str, smoke: bool = False, out: str = str(Path.home() / "toolinj_results"), bfcl_ids: str = "ids_quick.txt",
+         general: bool = True) -> None:
     seeds, limit = ([0], 5) if smoke else ([0, 1, 2], None)
-    files = evaluate.remote(model, seeds, limit, bfcl_ids)
+    files = evaluate.remote(model, seeds, limit, bfcl_ids, general)
     dest = Path(out) / f"{tag}{'-smoke' if smoke else ''}"
     dest.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():

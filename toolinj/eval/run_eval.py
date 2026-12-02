@@ -117,6 +117,8 @@ def main() -> None:
     ap.add_argument("--render-only", action="store_true", help="print the render fingerprint and exit")
     ap.add_argument("--bfcl-prompts", type=Path, default=None)
     ap.add_argument("--bfcl-out", type=Path, default=None)
+    ap.add_argument("--general-prompts", type=Path, default=None, help="general_check.py prompts (IFEval, GSM8K, MMLU)")
+    ap.add_argument("--general-out", type=Path, default=None)
     ap.add_argument("--max-model-len", type=int, default=16384)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -188,6 +190,16 @@ def main() -> None:
                 f.write(json.dumps({"id": p["id"], "category": p["category"], "text": o.outputs[0].text}, ensure_ascii=False) + "\n")
         gen = sum(len(o.outputs[0].token_ids) for o in outs)
         print(f"BFCL: {len(prompts)} completions, {gen} generated tokens in {time.time() - t0:.0f}s -> {args.bfcl_out}")
+
+    if args.general_prompts:
+        rows = [json.loads(line) for line in args.general_prompts.read_text().splitlines()]
+        t0 = time.time()
+        outs = llm.generate([{"prompt_token_ids": tokenizer(render(tokenizer, r["messages"], None), add_special_tokens=False)["input_ids"]} for r in rows],
+                            SamplingParams(temperature=0.0, max_tokens=MAX_NEW_TOKENS, skip_special_tokens=False), use_tqdm=False)
+        with args.general_out.open("w") as f:
+            for r, o in zip(rows, outs, strict=True):
+                f.write(json.dumps({"id": r["id"], "category": r["category"], "text": o.outputs[0].text}, ensure_ascii=False) + "\n")
+        print(f"general check: {len(rows)} completions in {time.time() - t0:.0f}s -> {args.general_out}")
 
 
 if __name__ == "__main__":
