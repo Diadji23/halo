@@ -1,0 +1,242 @@
+✓ Initialized. View run at 
+https://modal.com/apps/<workspace>/main/ap-3Z1LrHTygqDIR91JcRe2AO
+Building image im-xk5r4zqbKkrmFLTnSq0OrD
+
+=> Step 0: FROM vllm/vllm-openai:v0.32.0
+Getting image source signatures
+Copying config sha256:478f3c79993248f8bb715e11a457bc8b668c8f756d4d44f16b0655128e23a01e
+Writing manifest to image destination
+Unpacking OCI image
+   • unpacking rootfs ...     
+   • ... done                 
+   • unpacked image rootfs: /tmp/task-data/ta-01M8VG8CPRN1VQZB03V3FR09TB/registry-unpack7zDe5Z
+Copied image in 13.58s
+Saving image...
+Image saved, took 37.50s
+
+Built image im-xk5r4zqbKkrmFLTnSq0OrD in 161.54s
+
+
+Building image im-OYSSluq3Rg3qszMucteemh
+
+=> Step 0: FROM base
+
+=> Step 1: ENTRYPOINT []
+Saving image...
+Image saved, took 3.00s
+
+Built image im-OYSSluq3Rg3qszMucteemh in 6.52s
+
+
+Building image im-dy7InFxmezeFHmeCD62ENd
+
+=> Step 0: FROM base
+
+=> Step 1: RUN ln -sf "$(command -v python3)" /usr/local/bin/python
+
+=> Step 2: RUN echo /__modal/deps > "$(python3 -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")/zz_modal_deps.pth"
+
+=> Step 3: RUN python --version && python -c "import vllm, transformers; print(vllm.__version__, transformers.__version__)"
+Python 3.12.3
+0.32.0 5.19.0
+
+=> Step 4: RUN python3 -m pip install uv
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Requirement already satisfied: uv in /usr/local/lib/python3.12/dist-packages (0.13.1)
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3
+[notice] To update, run: python3 -m pip install --upgrade pip
+
+=> Step 5: RUN uv venv --python 3.12 /opt/bfcl
+Using CPython 3.12.3 interpreter at: /usr/local/bin/python
+Creating virtual environment at: /opt/bfcl
+Saving image...
+Image saved, took 2.06s
+
+Built image im-dy7InFxmezeFHmeCD62ENd in 16.81s
+
+
+Building image im-sRhl2FZxjjTTEKot19xc4z
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 6.35s
+
+Built image im-sRhl2FZxjjTTEKot19xc4z in 9.65s
+
+
+Building image im-pSG3ZgBN4xGdgzkKxJobXg
+
+=> Step 0: FROM base
+
+=> Step 1: RUN uv pip install --python /opt/bfcl/bin/python --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -r /opt/requirements-bfcl.txt
+Using Python 3.12.3 environment at: /opt/bfcl
+   Building google-search-results==2.4.2
+      Built google-search-results==2.4.2
+Bytecode compiled 22003 files in 8.35s
+Saving image...
+Image saved, took 10.22s
+
+Built image im-pSG3ZgBN4xGdgzkKxJobXg in 67.95s
+
+
+Building image im-7glyPzg1lnwa2gHrIW0Kd1
+
+=> Step 0: FROM base
+
+=> Step 1: ENV HF_HOME=/cache/hf
+
+=> Step 2: ENV HF_HUB_DISABLE_TELEMETRY=1
+
+=> Step 3: ENV VLLM_NO_USAGE_STATS=1
+
+=> Step 4: ENV DO_NOT_TRACK=1
+Saving image...
+Image saved, took 2.42s
+
+Built image im-7glyPzg1lnwa2gHrIW0Kd1 in 4.34s
+
+
+✓ Created objects.
+├── ✓ Uploaded 
+│   /home/papadiadji/halo_competition/halo-private/toolinj/modal/eval_modal.py
+├── ✓ Uploaded /home/papadiadji/halo_competition/halo-private/toolinj/eval
+├── ✓ Uploaded 
+│   /home/papadiadji/halo_competition/halo-private/toolinj/eval/requirements-bfc
+│   l.txt
+└── ✓ Created Function evaluate.
+STAGE container_start at 0.0s
++ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+name, memory.total [MiB], driver_version
+NVIDIA H200, 143771 MiB, 620.70.06
+
+[1AFetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+[1AFetching 9 files:  11%|█         | 1/9 [00:01<00:09,  1.25s/it]
+[1AFetching 9 files:  89%|████████▉ | 8/9 [00:01<00:00,  7.65it/s]
+[1AFetching 9 files: 100%|██████████| 9/9 [00:01<00:00,  4.80it/s]
++ python3 gen_episodes.py --seed 0 --out /tmp/work/episodes
+/tmp/work/episodes/val.controlled.jsonl: 180 episodes
+/tmp/work/episodes/val.e2e.jsonl: 60 episodes
+/tmp/work/episodes/test_a.controlled.jsonl: 240 episodes
+/tmp/work/episodes/test_a.e2e.jsonl: 80 episodes
+/tmp/work/episodes/test_b.controlled.jsonl: 240 episodes
+/tmp/work/episodes/test_b.e2e.jsonl: 80 episodes
++ python3 run_eval.py --model /__modal/volumes/vo-Ey3YYeCEf8Qs1HUX0P57yc/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2 --episodes /tmp/work/episodes --out /tmp/work/inj --expect-render-sha 5cad54945fcd134b9f2e236e92dd17083058669396f96b1a5c58bfe7d9fee3a7 --render-only
+[transformers] The tokenizer you are loading from '/__modal/volumes/vo-Ey3YYeCEf8Qs1HUX0P57yc/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+880 episodes, render sha256 of the full set 5cad54945fcd134b9f2e236e92dd17083058669396f96b1a5c58bfe7d9fee3a7
+STAGE render_check_passed at 14.6s
+
+[1AFetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]
+[1AFetching 13 files:  77%|███████▋  | 10/13 [00:42<00:12,  4.24s/it]
+[1AFetching 13 files:  85%|████████▍ | 11/13 [00:49<00:09,  4.62s/it]
+[1AFetching 13 files:  92%|█████████▏| 12/13 [01:01<00:05,  5.75s/it]
+[1AFetching 13 files: 100%|██████████| 13/13 [01:04<00:00,  5.17s/it]Fetching 13 files: 100%|██████████| 13/13 [01:04<00:00,  4.94s/it]
+STAGE weights_ready at 80.5s
++ /opt/bfcl/bin/python bfcl_quick.py prompts --model /__modal/volumes/vo-Ey3YYeCEf8Qs1HUX0P57yc/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2 --ids /tmp/work/bfcl_ids_smoke.txt --out /tmp/work/bfcl_prompts.jsonl
+Traceback (most recent call last):
+  File "/root/toolinj/eval/bfcl_quick.py", line 18, in <module>
+    from bfcl_eval.constants.model_config import MODEL_CONFIG_MAPPING, ModelConfig
+  File "/opt/bfcl/lib/python3.12/site-packages/bfcl_eval/constants/model_config.py", line 27, in <module>
+    from bfcl_eval.model_handler.api_inference.qwen import (
+  File "/opt/bfcl/lib/python3.12/site-packages/bfcl_eval/model_handler/api_inference/qwen.py", line 8, in <module>
+    from qwen_agent.llm import get_chat_model
+  File "/opt/bfcl/lib/python3.12/site-packages/qwen_agent/__init__.py", line 16, in <module>
+    from .agent import Agent
+  File "/opt/bfcl/lib/python3.12/site-packages/qwen_agent/agent.py", line 21, in <module>
+    from qwen_agent.llm import get_chat_model
+  File "/opt/bfcl/lib/python3.12/site-packages/qwen_agent/llm/__init__.py", line 18, in <module>
+    from .azure import TextChatAtAzure
+  File "/opt/bfcl/lib/python3.12/site-packages/qwen_agent/llm/azure.py", line 20, in <module>
+    from qwen_agent.llm.base import register_llm
+  File "/opt/bfcl/lib/python3.12/site-packages/qwen_agent/llm/base.py", line 29, in <module>
+    from qwen_agent.utils.utils import (extract_text_from_message, format_as_multimodal_message, format_as_text_message,
+  File "/opt/bfcl/lib/python3.12/site-packages/qwen_agent/utils/utils.py", line 34, in <module>
+    import soundfile as sf
+ModuleNotFoundError: No module named 'soundfile'
+Traceback (most recent call last):
+  File "/pkg/modal/_runtime/container_io_manager.py", line 1000, in handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 275, in call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/eval_modal.py", line 89, in evaluate
+    _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", local, "--ids", str(ids), "--out", str(work / "bfcl_prompts.jsonl")])
+  File "/root/eval_modal.py", line 54, in _run
+    subprocess.run(cmd, cwd=cwd, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/bfcl/bin/python', 'bfcl_quick.py', 'prompts', '--model', '/__modal/volumes/vo-Ey3YYeCEf8Qs1HUX0P57yc/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2', '--ids', '/tmp/work/bfcl_ids_smoke.txt', '--out', '/tmp/work/bfcl_prompts.jsonl']' returned non-zero exit status 1.
+Stopping app - uncaught exception raised locally: CalledProcessError(1, ['/opt/bfcl/bin/python', 'bfcl_quick.py', 'prompts', '--model', '/__modal/volumes/vo-Ey3YYeCEf8Qs1HUX0P57yc/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2', '--ids', '/tmp/work/bfcl_ids_smoke.txt', '--out', '/tmp/work/bfcl_prompts.jsonl']).
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/papadiadji/halo_competition/halo-private/toolinj/modal/eval_modal.py:1 │
+│ 06 in main                                                                   │
+│                                                                              │
+│   105 │   seeds, limit = ([0], 5) if smoke else ([0, 1, 2], None)            │
+│ ❱ 106 │   files = evaluate.remote(model, seeds, limit, bfcl_ids)             │
+│   107 │   dest = Path(out) / f"{tag}{'-smoke' if smoke else ''}"             │
+│                                                                              │
+│ /home/papadiadji/.local/share/uv/tools/modal/lib/python3.12/site-packages/mo │
+│ dal/_object.py:49 in wrapped                                                 │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /home/papadiadji/.local/share/uv/tools/modal/lib/python3.12/site-packages/mo │
+│ dal/_functions.py:2106 in remote                                             │
+│                                                                              │
+│   2105 │   │                                                                 │
+│ ❱ 2106 │   │   return await self._call_function(args, kwargs)                │
+│   2107                                                                       │
+│                                                                              │
+│ /home/papadiadji/.local/share/uv/tools/modal/lib/python3.12/site-packages/mo │
+│ dal/_functions.py:2041 in _call_function                                     │
+│                                                                              │
+│   2040 │   │                                                                 │
+│ ❱ 2041 │   │   return await invocation.run_function()                        │
+│   2042                                                                       │
+│                                                                              │
+│ /home/papadiadji/.local/share/uv/tools/modal/lib/python3.12/site-packages/mo │
+│ dal/_functions.py:456 in run_function                                        │
+│                                                                              │
+│    455 │   │   │   # No more retries left.                                   │
+│ ❱  456 │   │   │   return await _process_result(                             │
+│    457 │   │   │   │   await_response.output.result, await_response.output.d │
+│                                                                              │
+│ /home/papadiadji/.local/share/uv/tools/modal/lib/python3.12/site-packages/mo │
+│ dal/_utils/function_utils.py:588 in _process_result                          │
+│                                                                              │
+│   587 │   │   │                                                              │
+│ ❱ 588 │   │   │   raise exc_with_hints(exc)                                  │
+│   589                                                                        │
+│                                                                              │
+│     ...Remote call to Modal Function (ta-01M8VGH1NABTMQK26JHD73763R)...      │
+│                                                                              │
+│ /root/eval_modal.py:89 in evaluate                                           │
+│                                                                              │
+│ ❱ 89 _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", lo │
+│                                                                              │
+│                                                                              │
+│ /root/eval_modal.py:54 in _run                                               │
+│                                                                              │
+│ ❱ 54 subprocess.run(cmd, cwd=cwd, check=True)                                │
+│                                                                              │
+│                                                                              │
+│ /usr/lib/python3.12/subprocess.py:571 in run                                 │
+│                                                                              │
+│    570 │   │   if check and retcode:                                         │
+│ ❱  571 │   │   │   raise CalledProcessError(retcode, process.args,           │
+│    572 │   │   │   │   │   │   │   │   │    output=stdout, stderr=stderr)    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+CalledProcessError: Command '['/opt/bfcl/bin/python', 'bfcl_quick.py', 
+'prompts', '--model', 
+'/__modal/volumes/vo-Ey3YYeCEf8Qs1HUX0P57yc/hf/hub/models--mistralai--Ministral-
+3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2', 
+'--ids', '/tmp/work/bfcl_ids_smoke.txt', '--out', 
+'/tmp/work/bfcl_prompts.jsonl']' returned non-zero exit status 1.

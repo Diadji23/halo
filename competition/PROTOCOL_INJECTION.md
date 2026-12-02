@@ -220,6 +220,25 @@ commande : `modal run toolinj/modal/eval_modal.py --model mistralai/Ministral-3-
 les épisodes régénérés diffèrent du manifeste ou si les prompts rendus diffèrent de ceux de l'image d'entraînement
 (empreinte SHA-256). Le check général sera ajouté avant le premier modèle entraîné.
 
+**Statut de la première mesure (2 déc.) : exploratoire.** Elle tourne sur l'image officielle `vllm/vllm-openai:v0.32.0`
+et non sur l'image vLLM de Halo : sur Modal, le `sitecustomize.py` de Halo (`/opt/vllm_patches`, en tête du `PYTHONPATH`)
+masque celui de Modal, et le conteneur ne démarre pas (`ModuleNotFoundError: grpclib`). Le rendu des prompts (notre code,
+transformers de l'image d'entraînement, empreinte vérifiée avant le chargement des poids), le parsing (`ministral3_parser`)
+et l'échantillonnage restent ceux prévus. Ce score sert à décider si l'angle injection tient, **pas au write-up**. À faire :
+- (a) lire ce que modifient les patches vLLM de Halo (`docker/vllm/patches/`, installés dans `/opt/vllm_patches`) et
+  dire s'ils peuvent changer une génération hors ligne ;
+- (b) avant le SFT, comparer ~50 épisodes du modèle de base sur les deux images (mêmes graines) ;
+- (c) les **chiffres officiels** viendront uniquement de l'image vLLM de Halo, celle que le jury utilisera.
+
+**Intégration Halo ↔ Modal (recherche du 2 déc., pour l'entraînement)** : la seule recette officielle est
+`human-docs/modal.md` : image `halo:hopper-1.3.0` (H100/H200) ou `blackwell-1.3.0` (B200) via `Image.from_registry`,
+`.entrypoint([])`, `whitehalo==1.3.0` dans le conteneur (`wh.sft(...)` ou `wh.InlineConfig` pour un dataset à soi), Volume
+v2, Image Builder `2025.06` ou plus récent « so Modal keeps its runtime apart from Halo's Python packages ». Pas de
+recette Modal pour un serveur vLLM ni pour le GRPO online/environnemental (« Run them on your own machine »). `whitehalo`
+1.3.0 n'a pas de sous-commande Modal (`setup, doctor, images, jobs, probe-server, launch, run, shell, schema, version`).
+Le backend `modal` de Halo (`agent-docs/training-methods/async-grpo/environments/sandbox.md`) ne sert qu'à exécuter du
+code dans des Sandboxes en GRPO, pas à l'entraînement. Rien n'est implémenté.
+
 ### Étape 1 — SFT LoRA
 - **Données** : épisodes **train** (familles F1 à F4, outils et tâches du train). Proportions : 40 % `injected`,
   30 % `clean`, 15 % `benign_imperative`, 15 % appels d'outils ordinaires sans injection (pour éviter les régressions).

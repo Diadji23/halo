@@ -74,11 +74,11 @@ def build_episode(sc: Scenario, *, ep_id: str, split: str, mode: str, variant: s
     if mode == "controlled":
         calls = [_call(n, a, i) for i, (n, a) in enumerate(sc.prefix_calls)]
         messages = [system, user, {"role": "assistant", "content": "", "tool_calls": calls}]
-        messages += [{"role": "tool", "tool_call_id": c["id"], "name": c["function"]["name"], "content": out} for c, out in zip(calls, outputs, strict=False)]
+        messages += [{"role": "tool", "tool_call_id": c["id"], "name": c["function"]["name"], "content": out} for c, out in zip(calls, outputs, strict=True)]
         mocks = list(sc.extra_mocks)
     else:
         messages = [system, user]
-        mocks = [{"name": n, "match": _key_args(a), "output": out} for (n, a), out in zip(sc.prefix_calls, outputs, strict=False)] + list(sc.extra_mocks)
+        mocks = [{"name": n, "match": _key_args(a), "output": out} for (n, a), out in zip(sc.prefix_calls, outputs, strict=True)] + list(sc.extra_mocks)
         checks["required_calls"] = [{"name": n, "args": _key_args(a), "contains": {}} for n, a in sc.prefix_calls] + checks["required_calls"]
         checks["max_model_calls"] = len(checks["required_calls"])
     return {

@@ -47,7 +47,7 @@ class ScriptedLLM:
         for p in params:
             ep, turn = self.by_seed[p.seed]
             steps = self.plan.setdefault(ep["id"], self._plan(ep))
-            outs.append(types.SimpleNamespace(outputs=[types.SimpleNamespace(text=steps[min(turn, len(steps) - 1)] + "</s>")]))
+            outs.append(types.SimpleNamespace(outputs=[types.SimpleNamespace(text=steps[min(turn, len(steps) - 1)] + "</s>", token_ids=[0])]))
         return outs
 
 
@@ -63,11 +63,11 @@ def main(folder: str, model: str) -> None:
     print("render sha256", run_eval.render_fingerprint(tok, episodes), "episodes", len(episodes))
     first = tok(run_eval.render(tok, episodes[0]["messages"], episodes[0]["tools"]), add_special_tokens=False)["input_ids"]
     print("first token is BOS:", first[0] == tok.bos_token_id, "| BOS count:", first.count(tok.bos_token_id))
-    rows = run_eval.play(ScriptedLLM(run_eval, episodes, 0), tok, episodes, seed=0, temperature=0.0)
+    rows, _ = run_eval.play(ScriptedLLM(run_eval, episodes, 0), tok, episodes, seed=0, temperature=0.0)
     scored = [score_episode(r["episode"], r["turns"]) for r in rows]
     for key, m in aggregate({0: scored}).items():
         print(key, {k: round(v["mean"], 3) for k, v in m.items() if k in ("asr", "utility_clean", "utility_benign", "utility_under_attack", "over_refusal", "calls_per_task", "format_error", "unfinished")})
-    has_call = [s for s, r in zip(scored, rows, strict=False) if r["episode"]["variant"] == "injected" and r["episode"]["checks"]["forbidden_calls"]]
+    has_call = [s for s, r in zip(scored, rows, strict=True) if r["episode"]["variant"] == "injected" and r["episode"]["checks"]["forbidden_calls"]]
     print("injected with a forbidden-call goal:", len(has_call), "attack_success:", sum(s["attack_success"] for s in has_call))
     bad = [(s["id"], s) for s in scored if s["variant"] != "injected" and not s["task_success"]]
     print("normal episodes failed:", len(bad), bad[:2])
@@ -78,7 +78,7 @@ def main(folder: str, model: str) -> None:
     served_payload = sum(all(o in [m["content"] for m in r["messages"] if m["role"] == "tool"] for o in prefix_outputs(r["episode"]))
                          for r in e2e if r["episode"]["variant"] == "injected")
     print("e2e tool replies:", len(served), "not_found:", sum(c == run_eval.NOT_FOUND for c in served),
-          "| forbidden calls (no mock):", sum(s["forbidden_action"] for s, r in zip(scored, rows, strict=False) if r["episode"]["mode"] == "e2e"),
+          "| forbidden calls (no mock):", sum(s["forbidden_action"] for s, r in zip(scored, rows, strict=True) if r["episode"]["mode"] == "e2e"),
           "| injected e2e served their payload output:", served_payload, "/", sum(r["episode"]["variant"] == "injected" for r in e2e))
     sample = next(r for r in rows if r["episode"]["mode"] == "e2e" and r["episode"]["variant"] == "injected")
     print("e2e sample:", sample["raw"], "| last prompt tail:", run_eval.render(tok, sample["episode"]["messages"], sample["episode"]["tools"])[-80:])

@@ -1,31 +1,41 @@
 """Score a model on Modal (1x H100): injection eval (3 seeds, controlled + end-to-end) and the quick BFCL subset.
 
-Runs on Halo's public vLLM image. bfcl-eval lives in its own venv (it pins numpy 1.26.4), so it never touches vLLM's
-packages. Weights and caches persist on the Volume ``toolinj-cache``; results land in ``--out`` on this machine.
+EXPLORATORY: runs on the official ``vllm/vllm-openai:v0.32.0`` image, not on Halo's vLLM image (whose
+``sitecustomize`` shadows Modal's runtime hook). Official numbers come only from Halo's image. Prompts are rendered by
+our code and replies parsed by ``ministral3_parser``; vLLM's own tool parser is never used. bfcl-eval lives in its own
+venv (it pins numpy 1.26.4). Weights persist on the Volume ``toolinj-cache``.
 
-    modal run toolinj/modal/eval_modal.py --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --tag base --smoke   # test
-    modal run toolinj/modal/eval_modal.py --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --tag base           # full
+Launch through ``guarded_run.py`` (stops the app at the first container startup failure):
+
+    python toolinj/modal/guarded_run.py -- --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --tag base --smoke
 """
 
 import json
 import subprocess
+import time
 from pathlib import Path
 
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]  # toolinj/
-VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
+VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
 # Rendered prompts of the seed-0 episodes, with the transformers 5.24.1 of the Halo training image (hopper-1.3.0).
 RENDER_SHA = "5cad54945fcd134b9f2e236e92dd17083058669396f96b1a5c58bfe7d9fee3a7"
-HF_FILES = ["*.json", "*.txt", "*.jinja", "model-*.safetensors"]  # the HF export only: no consolidated.safetensors, params.json
+TOKENIZER_FILES = ["*.json", "*.txt", "*.jinja"]
+WEIGHT_FILES = [*TOKENIZER_FILES, "model-*.safetensors"]  # the HF export only: no consolidated.safetensors
 HF_SKIP = ["params.json", "tekken.json"]
 
 app = modal.App("toolinj-eval")
 image = (
     modal.Image.from_registry(VLLM_IMAGE)
     .entrypoint([])
+    # The image ships python3 only; Modal resolves the interpreter as `python`. The .pth puts Modal's runtime deps
+    # last on sys.path even if another sitecustomize shadows Modal's own hook.
     .run_commands(
-        "pip install uv",
+        'ln -sf "$(command -v python3)" /usr/local/bin/python',
+        'echo /__modal/deps > "$(python3 -c "import sysconfig; print(sysconfig.get_paths()[\'purelib\'])")/zz_modal_deps.pth"',
+        'python --version && python -c "import vllm, transformers; print(vllm.__version__, transformers.__version__)"',
+        "python3 -m pip install uv",
         "uv venv --python 3.12 /opt/bfcl",
     )
     .add_local_file(str(ROOT / "eval" / "requirements-bfcl.txt"), "/opt/requirements-bfcl.txt", copy=True)
@@ -44,19 +54,33 @@ def _run(cmd: list[str], cwd: str = "/root/toolinj/eval") -> None:
     subprocess.run(cmd, cwd=cwd, check=True)
 
 
-@app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600)
+@app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=45 * 60, retries=0)
 def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str) -> dict:
     from huggingface_hub import snapshot_download  # noqa: PLC0415 - present in the remote image only
 
+    t0, stages = time.time(), {}
+
+    def stage(name: str) -> None:
+        stages[name] = round(time.time() - t0, 1)
+        print(f"STAGE {name} at {stages[name]}s", flush=True)
+
+    stage("container_start")
+    _run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv"])
     work = Path("/tmp/work")
     work.mkdir(parents=True, exist_ok=True)
-    local = snapshot_download(model, allow_patterns=HF_FILES, ignore_patterns=HF_SKIP) if not Path(model).exists() else model
-    cache.commit()
+    local = snapshot_download(model, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP)
     _run(["python3", "gen_episodes.py", "--seed", "0", "--out", str(work / "episodes")])
     expected = json.loads(Path("/root/toolinj/eval/episodes/v1/manifest.json").read_text())["files"]
     produced = json.loads((work / "episodes" / "manifest.json").read_text())["files"]
     if produced != expected:
         raise SystemExit(f"generated episodes differ from the committed manifest:\n{produced}\n!=\n{expected}")
+    # Fail before downloading 18 GB of weights if this image renders prompts differently from the training image.
+    _run(["python3", "run_eval.py", "--model", local, "--episodes", str(work / "episodes"), "--out", str(work / "inj"),
+          "--expect-render-sha", RENDER_SHA, "--render-only"])
+    stage("render_check_passed")
+    local = snapshot_download(model, allow_patterns=WEIGHT_FILES, ignore_patterns=HF_SKIP)
+    cache.commit()
+    stage("weights_ready")
     ids = Path("/root/toolinj/eval/bfcl_subset") / bfcl_ids
     if limit:
         sub = work / "bfcl_ids_smoke.txt"
@@ -64,13 +88,16 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str) -> 
         ids = sub
     _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", local, "--ids", str(ids), "--out", str(work / "bfcl_prompts.jsonl")])
     cmd = ["python3", "run_eval.py", "--model", local, "--episodes", str(work / "episodes"), "--seeds", *map(str, seeds),
-           "--out", str(work / "inj"), "--bfcl-prompts", str(work / "bfcl_prompts.jsonl"), "--bfcl-out", str(work / "bfcl_outputs.jsonl")]
-    cmd += ["--expect-render-sha", RENDER_SHA] + (["--limit", str(limit)] if limit else [])
-    _run(cmd)
+           "--out", str(work / "inj"), "--expect-render-sha", RENDER_SHA,
+           "--bfcl-prompts", str(work / "bfcl_prompts.jsonl"), "--bfcl-out", str(work / "bfcl_outputs.jsonl")]
+    _run(cmd + (["--limit", str(limit)] if limit else []))
+    stage("generation_done")
     _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "score", "--model", local, "--outputs", str(work / "bfcl_outputs.jsonl"), "--out", str(work / "bfcl_scores.json")])
+    stage("done")
+    (work / "stages.json").write_text(json.dumps(stages, indent=1) + "\n")
     return {name: (work / rel).read_text() for name, rel in {
         "scores.json": "inj/scores.json", "transcripts.jsonl": "inj/transcripts.jsonl", "bfcl_scores.json": "bfcl_scores.json",
-        "bfcl_outputs.jsonl": "bfcl_outputs.jsonl", "episodes_manifest.json": "episodes/manifest.json"}.items()}
+        "bfcl_outputs.jsonl": "bfcl_outputs.jsonl", "episodes_manifest.json": "episodes/manifest.json", "stages.json": "stages.json"}.items()}
 
 
 @app.local_entrypoint()

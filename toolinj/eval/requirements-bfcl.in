@@ -1,2 +1,4 @@
 bfcl-eval==2026.3.23
 transformers==5.24.1
+# qwen-agent (a bfcl-eval dependency) imports soundfile without declaring it
+soundfile

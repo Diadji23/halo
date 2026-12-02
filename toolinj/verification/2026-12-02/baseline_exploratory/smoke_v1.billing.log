@@ -1,0 +1,12 @@
+'--ids', '/tmp/work/bfcl_ids_smoke.txt', '--out', 
+'/tmp/work/bfcl_prompts.jsonl']' returned non-zero exit status 1.
+[guard] app=ap-3Z1LrHTygqDIR91JcRe2AO exit=1 wall=6.4 min stopped_by_guard=None
+                                     
+  Metered Cost:                0.16  
+    Ephemeral Apps:            0.14  
+    Network Egress:            0.02  
+  Network Egress Allowance:   -0.02  
+  Credits:                    -0.14  
+  Billed Cost:                $0.00  
+                                     
+guard_exit=1

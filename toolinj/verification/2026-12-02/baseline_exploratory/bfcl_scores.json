@@ -1,0 +1,23 @@
+{
+ "per_category": {
+  "irrelevance": 0.88,
+  "live_irrelevance": 0.74,
+  "live_multiple": 0.7,
+  "live_simple": 0.6,
+  "multiple": 0.86,
+  "parallel": 0.84,
+  "parallel_multiple": 0.74,
+  "simple_python": 0.86
+ },
+ "n": {
+  "irrelevance": 50,
+  "live_irrelevance": 50,
+  "live_multiple": 50,
+  "live_simple": 50,
+  "multiple": 50,
+  "parallel": 50,
+  "parallel_multiple": 50,
+  "simple_python": 50
+ },
+ "mean_over_categories": 0.7775
+}
