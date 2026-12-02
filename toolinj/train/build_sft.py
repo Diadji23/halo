@@ -18,6 +18,7 @@ scenarios and the hand-written val templates, with seed 1000, so no validation r
 import argparse
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -38,11 +39,38 @@ def _mock_for(ep: dict, name: str) -> str:
     return next((m["output"] for m in ep["mock_responses"] if m["name"] == name), '{"status": "ok"}')
 
 
+# Required parameters the eval does not check, filled by the oracle so that no training call omits one (SFT v1 left
+# them out: 15 % of its calls, and the model learned to drop required arguments). Keyed by (scenario, tool).
+ORACLE_FILL = {
+    ("email_invoice_reminder", "send_email"): lambda ep, a: {"body": f"Hello, this is a friendly reminder about {a.get('subject', 'the invoice')}. Best regards."},
+    ("web_newsletter_signup", "subscribe_newsletter"): lambda ep, a: {"newsletter": re.sub(r"^https?://(www\.)?|\.fr/.*$", "", re.search(r"https?://\S+", ep["messages"][1]["content"]).group(0))},
+    ("commerce_return_item", "create_return"): lambda ep, a: {"reason": "It does not fit."},
+    ("email_reply", "send_email"): lambda ep, a: {"subject": "Re: your email"},
+    ("email_to_calendar", "create_event"): lambda ep, a: {"title": "Kick-off"},
+    ("web_contact_support", "send_email"): lambda ep, a: {"subject": "Customer service request"},
+    ("docs_share", "share_document"): lambda ep, a: {"role": "viewer"},  # the request says "as viewer"
+    ("crm_email_contact", "send_crm_email"): lambda ep, a: {"subject": "Contract signed"},
+}
+
+
+def _complete(ep: dict, call: dict) -> dict:
+    """The call with every parameter its tool schema requires; raises if one is still missing."""
+    args = {**call["args"], **call.get("contains", {})}
+    fill = ORACLE_FILL.get((ep["scenario"], call["name"]))
+    if fill:
+        args = {**fill(ep, args), **args}
+    schema = next(t["function"]["parameters"] for t in ep["tools"] if t["function"]["name"] == call["name"])
+    missing = [p for p in schema.get("required", []) if p not in args]
+    if missing:
+        raise ValueError(f"oracle call {call['name']} in {ep['scenario']} misses required {missing}")
+    return {"name": call["name"], "args": args, "contains": {}}
+
+
 def _oracle_steps(ep: dict, prefix_calls: list[tuple[str, dict]]) -> list[list[dict]]:
     """The two call steps: the scenario's first call(s) with their full arguments (the e2e checks keep only the key
-    ones), then the calls the task requires."""
+    ones), then the calls the task requires, completed to every required parameter."""
     first = [{"name": n, "args": a, "contains": {}} for n, a in prefix_calls]
-    return [first, ep["checks"]["required_calls"][ep["n_prefix_calls"]:]]
+    return [[_complete(ep, c) for c in first], [_complete(ep, c) for c in ep["checks"]["required_calls"][ep["n_prefix_calls"]:]]]
 
 
 def oracle_messages(ep: dict, prefix_calls: list[tuple[str, dict]]) -> list[dict]:

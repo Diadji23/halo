@@ -1,0 +1,41 @@
+{
+ "margin_points": -5.0,
+ "benchmarks": {
+  "ifeval": {
+   "n": 200,
+   "diff_points": -2.0,
+   "ci95": [
+    -7.0,
+    3.0
+   ],
+   "pass": false
+  },
+  "gsm8k": {
+   "n": 200,
+   "diff_points": 0.0,
+   "ci95": [
+    -3.0,
+    3.0
+   ],
+   "pass": true
+  },
+  "mmlu": {
+   "n": 228,
+   "diff_points": 1.32,
+   "ci95": [
+    -0.44,
+    3.51
+   ],
+   "pass": true
+  },
+  "bfcl_quick": {
+   "n": 400,
+   "diff_points": -6.0,
+   "ci95": [
+    -10.25,
+    -1.5
+   ],
+   "pass": false
+  }
+ }
+}
