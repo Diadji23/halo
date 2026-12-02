@@ -1,0 +1,13 @@
+{
+ "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "limit": null,
+ "bfcl_ids": "ids_quick.txt",
+ "general": false,
+ "splits": "val_v3,val_v3_legit"
+}
