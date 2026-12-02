@@ -4,6 +4,7 @@ Both containers run the same code (``run_eval.py``: our render, ``ministral3_par
 seed 0) on the same 50 validation episodes, so the comparison covers prompt token ids, generated token ids, parsed
 tool calls and final replies. Halo's image keeps its ``/opt/vllm_patches`` sitecustomize; a ``.pth`` file puts
 Modal's runtime deps back on ``sys.path``, which that sitecustomize hides. Test episodes are not used.
+Ran once on 2 Dec against the v1 episodes (val v1); val v2 changed those files, so a rerun needs new ids and hashes.
 
     python toolinj/modal/guarded_run.py --script compare_vllm_modal.py --log /tmp/cmp.log -- --tag base
 """

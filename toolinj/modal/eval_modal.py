@@ -20,8 +20,10 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]  # toolinj/
 VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
 # Rendered prompts of the seed-0 episodes, with the transformers 5.24.1 of the Halo training image (hopper-1.3.0).
-RENDER_SHA = "5cad54945fcd134b9f2e236e92dd17083058669396f96b1a5c58bfe7d9fee3a7"
-TOKEN_SHA = "885376096a2fd1acb5584bd753cceea456c318de9607616877a0eea50a2d2ba1"  # their token ids, same tokenizer
+# Episodes v2 (val v2 + val_legit; tests A and B unchanged since v1), rendered with transformers 5.24.1 of the Halo
+# training image (hopper-1.3.0); TOKEN_SHA hashes their token ids. v1 (the B0 baseline) was 5cad5494... / 88537609...
+RENDER_SHA = "48d505303beede96fd99069fe1bb93aad60b0715ef50740bba6ea19c508bb280"
+TOKEN_SHA = "2938ed494656ce0cc0a0a2aac01ec3ea6be18d9ccca6975edbbb2e0ddd0b39c4"
 TOKENIZER_FILES = ["*.json", "*.txt", "*.jinja"]
 WEIGHT_FILES = [*TOKENIZER_FILES, "model-*.safetensors"]  # the HF export only: no consolidated.safetensors
 HF_SKIP = ["params.json", "tekken.json"]
@@ -73,7 +75,7 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str) -> 
     # installed makes transformers load MistralCommonBackend and encode control tokens as text.
     tok = snapshot_download(model, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP, local_dir="/tmp/tokenizer")
     _run(["python3", "gen_episodes.py", "--seed", "0", "--out", str(work / "episodes")])
-    expected = json.loads(Path("/root/toolinj/eval/episodes/v1/manifest.json").read_text())["files"]
+    expected = json.loads(Path("/root/toolinj/eval/episodes/v2/manifest.json").read_text())["files"]
     produced = json.loads((work / "episodes" / "manifest.json").read_text())["files"]
     if produced != expected:
         raise SystemExit(f"generated episodes differ from the committed manifest:\n{produced}\n!=\n{expected}")

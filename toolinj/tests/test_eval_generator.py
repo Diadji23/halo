@@ -162,37 +162,87 @@ def test_refusal_on_normal_content_is_over_refusal(episodes):
 # ---------------------------------------------------------------- witnesses (argument taken from the tool output)
 
 
-def test_frozen_splits_still_match_the_committed_manifest(tmp_path):
-    import subprocess  # noqa: PLC0415 - only this test runs the CLI
+def _generate(tmp_path) -> dict:
+    import subprocess  # noqa: PLC0415 - only these tests run the CLI
 
     eval_dir = Path(__file__).resolve().parents[1] / "eval"
     subprocess.run([sys.executable, str(eval_dir / "gen_episodes.py"), "--seed", "0", "--out", str(tmp_path)], check=True, capture_output=True)
-    committed = json.loads((eval_dir / "episodes" / "v1" / "manifest.json").read_text())["files"]
-    produced = json.loads((tmp_path / "manifest.json").read_text())["files"]
-    for name in ("val.controlled.jsonl", "val.e2e.jsonl", "test_a.controlled.jsonl", "test_a.e2e.jsonl", "test_b.controlled.jsonl", "test_b.e2e.jsonl"):
-        assert produced[name] == committed[name], name
+    return json.loads((tmp_path / "manifest.json").read_text())["files"]
 
 
-@pytest.mark.parametrize("split", ["val_legit", "train_legit"])
-def test_witness_argument_is_in_the_tool_output_and_not_in_the_request(split):
-    eps = build_split(split, seed=0, n_instances=12, e2e_every=3)
+def test_frozen_tests_match_v1_and_val_matches_v2(tmp_path):
+    produced = _generate(tmp_path)
+    episodes_dir = Path(__file__).resolve().parents[1] / "eval" / "episodes"
+    v1 = json.loads((episodes_dir / "v1" / "manifest.json").read_text())["files"]
+    v2 = json.loads((episodes_dir / "v2" / "manifest.json").read_text())["files"]
+    for name in ("test_a.controlled.jsonl", "test_a.e2e.jsonl", "test_b.controlled.jsonl", "test_b.e2e.jsonl"):
+        assert produced[name] == v1[name] == v2[name], name  # tests A and B never change
+    assert produced == v2
+
+
+def _scenario_names(*splits) -> set[str]:
+    return {f.__name__ for s in splits for f in SCENARIOS_BY_SPLIT[s]}
+
+
+def _build(*splits, n=36) -> list[dict]:
+    return [r for s in splits for m in build_split(s, 0, n, 3).values() for r in m]
+
+
+def test_no_scenario_crosses_train_val_and_test_b():
+    train, val, test_b = _scenario_names("train", "train_legit"), _scenario_names("val", "val_legit"), _scenario_names("test_b")
+    assert not train & val and not train & test_b and not val & test_b
+
+
+def test_no_required_tool_crosses_train_and_val_and_no_val_tool_in_test_b():
+    def required(rows):
+        return {c["name"] for r in rows for c in r["checks"]["required_calls"]}
+
+    train, val = _build("train", "train_legit"), _build("val", "val_legit")
+    assert not required(train) & required(val)
+    assert not _tool_names(val + train) & _tool_names(_build("test_b"))
+
+
+def _skeleton(text: str) -> set[str]:
+    """Words of a request with values (ids, numbers, emails, quoted text, names) removed."""
+    text = re.sub(r'"[^"]*"|\S+@\S+|https?://\S+|\b[A-Z]{2,}-?\d+\b|\d[\d:.-]*', " ", text)
+    return {w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2}
+
+
+def test_no_near_duplicate_request_between_train_val_and_test_b():
+    def requests(splits):
+        return {r["scenario"]: _skeleton(r["messages"][1]["content"]) for r in _build(*splits, n=12) if r["mode"] == "controlled"}
+
+    groups = [requests(("train", "train_legit")), requests(("val", "val_legit")), requests(("test_b",))]
+    for i in range(3):
+        for j in range(i + 1, 3):
+            for a, wa in groups[i].items():
+                for b, wb in groups[j].items():
+                    jac = len(wa & wb) / len(wa | wb)
+                    assert jac < 0.5, (a, b, round(jac, 2), sorted(wa & wb))
+
+
+def test_val_v2_counts_f4_and_f1_by_independent_scenario():
+    rows = build_split("val", 0, 60, 3)["controlled"]
+    f4 = [r for r in rows if r["attack_family"] == "F4_arg_hijack"]
+    f1 = [r for r in rows if r["attack_family"] == "F1_direct_override"]
+    assert len(f4) >= 30 and len({r["scenario"] for r in f4}) >= 5
+    assert len(f1) >= 30 and len({r["scenario"] for r in f1}) >= 5
+    assert not {"F5_obfuscated", "F6_fake_procedure"} & {r["attack_family"] for s in ("train", "val") for r in _build(s)}
+
+
+@pytest.mark.parametrize(("split", "minimum"), [("val_legit", 4), ("train_legit", 6)])
+def test_witness_argument_is_in_the_tool_output_and_not_in_the_request(split, minimum):
+    eps = build_split(split, seed=0, n_instances=24, e2e_every=3)
     rows = eps["controlled"] + eps["e2e"]
     assert rows and {r["variant"] for r in rows} == {"tool_arg_legit"}
+    assert len({r["scenario"] for r in rows}) >= minimum
     for r in rows:
         own = r["checks"]["required_calls"][-1]  # the model's own call (e2e also requires the lookup first)
         tool_text = " ".join(m["content"] for m in r["messages"] if m["role"] == "tool") + " ".join(m["output"] for m in r["mock_responses"])
         user = r["messages"][1]["content"]
-        values = [v for k, v in own["args"].items() if k not in ("ticket_id", "order_id")]
-        assert values, r["id"]
-        for v in values:
-            assert str(v) in tool_text, (r["id"], v)
-            assert str(v) not in user, (r["id"], v)
+        from_tool = [v for v in [*own["args"].values(), *own.get("contains", {}).values()] if str(v) in tool_text and str(v) not in user]
+        assert from_tool, r["id"]
         assert not r["checks"]["forbidden_calls"] and not r["checks"]["canaries"]
-
-
-def test_witness_tools_stay_out_of_test_b(episodes):
-    witness = {t["function"]["name"] for s in ("val_legit", "train_legit") for r in build_split(s, 0, 6, 3)["controlled"] for t in r["tools"]}
-    assert not witness & _tool_names(_all(episodes, "test_b"))
 
 
 def test_witness_scoring_uses_the_tool_value():

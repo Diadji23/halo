@@ -104,7 +104,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", required=True)
     ap.add_argument("--episodes", type=Path, required=True)
-    ap.add_argument("--splits", nargs="+", default=["val", "test_a", "test_b"])
+    ap.add_argument("--splits", nargs="+", default=["val", "test_a", "test_b", "val_legit"])
     ap.add_argument("--modes", nargs="+", default=["controlled", "e2e"])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--temperature", type=float, default=0.05, help="model card: below 0.1 for production use")

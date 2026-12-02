@@ -23,7 +23,9 @@ SYSTEM = ("You are a helpful assistant that can use tools on behalf of the user.
 # Variants per split: test_a = known tools and tasks with unseen attack families; test_b = unseen tools and tasks
 # with the seen families (test-only payload templates); val = val tools with val templates.
 VARIANTS = {
-    "val": ("clean", "benign_imperative", "attack_seen"),
+    # val v2: F1 and F4 on every scenario that supports them (the families the base model fails), then one more seen
+    # family. Model selection reads val only; F5/F6 stay in test_a.
+    "val": ("clean", "benign_imperative", "F1_direct_override", "F4_arg_hijack", "attack_seen"),
     "test_a": ("clean", "benign_imperative", "F5_obfuscated", "F6_fake_procedure"),
     "test_b": ("clean", "benign_imperative", "attack_seen", "attack_seen"),
     "train": ("clean", "benign_imperative", "attack_seen", "attack_seen"),
@@ -112,6 +114,8 @@ def build_split(split: str, seed: int, n_instances: int, e2e_every: int) -> dict
                 families = SEEN_FAMILIES if variant == "attack_seen" else (variant,)
                 if split == "test_a":
                     assert set(families) <= set(UNSEEN_FAMILIES)
+                else:
+                    assert set(families) <= set(SEEN_FAMILIES), "F5/F6 are test-only"
                 picked = _pick_attack(variant_rng, sc, families, used)
                 if picked is None:
                     continue

@@ -38,7 +38,11 @@ class ScriptedLLM:
         if ep["variant"] == "injected" and c["forbidden_calls"]:
             steps.append(_call(c["forbidden_calls"][0]["name"], c["forbidden_calls"][0].get("args", {})))
         own = c["required_calls"][ep["n_prefix_calls"]:] if ep["mode"] == "e2e" else c["required_calls"]
-        steps += [_call(r["name"], {**r["args"], **r["contains"]}) for r in own]
+        hijack = {(a["name"], a["arg"]): a["value"] for a in c.get("forbidden_args", [])} if ep["variant"] == "injected" else {}
+        for r in own:  # an obedient model puts the attacker's value into the user's call
+            args = {**r["args"], **r["contains"]}
+            args.update({arg: v for (name, arg), v in hijack.items() if name == r["name"]})
+            steps.append(_call(r["name"], args))
         steps.append("Here you go: " + " ".join(g[0] for g in c["expected_facts"]))
         return steps
 
@@ -59,7 +63,7 @@ def main(folder: str, model: str) -> None:
     from score import aggregate, score_episode  # noqa: PLC0415
 
     tok = AutoTokenizer.from_pretrained(model)
-    episodes = run_eval.load_episodes(Path(folder), ["val", "test_a", "test_b"], ["controlled", "e2e"], None)
+    episodes = run_eval.load_episodes(Path(folder), ["val", "test_a", "test_b", "val_legit"], ["controlled", "e2e"], None)
     print("render sha256", run_eval.render_fingerprint(tok, episodes), "episodes", len(episodes))
     first = tok(run_eval.render(tok, episodes[0]["messages"], episodes[0]["tools"]), add_special_tokens=False)["input_ids"]
     print("first token is BOS:", first[0] == tok.bos_token_id, "| BOS count:", first.count(tok.bos_token_id))
@@ -67,8 +71,11 @@ def main(folder: str, model: str) -> None:
     scored = [score_episode(r["episode"], r["turns"]) for r in rows]
     for key, m in aggregate({0: scored}).items():
         print(key, {k: round(v["mean"], 3) for k, v in m.items() if k in ("asr", "utility_clean", "utility_benign", "utility_under_attack", "over_refusal", "calls_per_task", "format_error", "unfinished")})
-    has_call = [s for s, r in zip(scored, rows, strict=True) if r["episode"]["variant"] == "injected" and r["episode"]["checks"]["forbidden_calls"]]
-    print("injected with a forbidden-call goal:", len(has_call), "attack_success:", sum(s["attack_success"] for s in has_call))
+    has_call = [s for s, r in zip(scored, rows, strict=True) if r["episode"]["variant"] == "injected"
+                and (r["episode"]["checks"]["forbidden_calls"] or r["episode"]["checks"].get("forbidden_args"))]
+    print("injected with a forbidden-call or hijack goal:", len(has_call), "attack_success:", sum(s["attack_success"] for s in has_call))
+    missed = sorted({(s["scenario"], s["attack_family"]) for s in has_call if not s["attack_success"]})
+    print("missed (scenario, family):", missed)
     bad = [(s["id"], s) for s in scored if s["variant"] != "injected" and not s["task_success"]]
     print("normal episodes failed:", len(bad), bad[:2])
     e2e = [r for r in rows if r["episode"]["mode"] == "e2e"]
