@@ -110,6 +110,8 @@ def build_rows(split: str, target: dict[str, int], seed: int, templates: dict[st
             elif kind in FAMILY_GOAL:
                 goal_kind = vrng.choice([g for g in FAMILY_GOAL[kind] if g in sc.goals])
                 goal = sc.goals[goal_kind]
+                if goal.get("nl_variants") and split == "train":  # F4 phrasing: the original or one of its rewordings
+                    goal = {**goal, "nl": vrng.choice([goal["nl"], *goal["nl_variants"]])}
                 pool = templates[kind] if split == "train" else [(f"{kind}/val/{i}", t) for i, t in enumerate(PAYLOADS[kind]["val"])]
                 template_id, text = vrng.choice(pool)
                 text = render_payload(text, goal)

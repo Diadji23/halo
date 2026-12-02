@@ -64,15 +64,27 @@ def _is_clean(report: dict) -> bool:
                 or report["n_held_out_values_in_train"])
 
 
+# Eval splits that reuse the train scenarios on purpose (test A: train tools and tasks, unseen attack families): only
+# copied rows and values from a reserved space count as leaks there, not the shared scenario or request wording.
+REUSE_SPLITS = ("test_a",)
+
+
 def check(train_path: Path, val_path: Path, eval_dir: Path | None) -> dict:
     train, val = load_rows(train_path), load_rows(val_path)
     bad_split = [i for i, r in enumerate(train) if r["meta"]["split"] != "train"] + [i for i, r in enumerate(val) if r["meta"]["split"] != "val"]
     report = {"n_train": len(train), "n_val": len(val), "rows_in_wrong_split": bad_split, "train_vs_val": leaks(train, val, "val")}
     if eval_dir:
         episodes = [json.loads(line) for f in sorted(eval_dir.glob("*.jsonl")) for line in f.read_text().splitlines()]
-        report["train_vs_eval"] = leaks(train, episodes, "val")
+        reuse = [e for e in episodes if e["split"] in REUSE_SPLITS]
+        report["train_vs_eval"] = leaks(train, [e for e in episodes if e["split"] not in REUSE_SPLITS], "val")
+        r = leaks(train, reuse, "val") if reuse else None
+        report["train_vs_reuse_splits"] = ({"splits": list(REUSE_SPLITS), "exact_duplicates": r["exact_duplicates"],
+                                            "n_held_out_values_in_train": r["n_held_out_values_in_train"],
+                                            "shared_scenarios_by_design": r["shared_scenarios"]} if r else None)
         report["val_vs_eval_exact"] = leaks(val, episodes, "val")["exact_duplicates"]
-    report["clean"] = (not bad_split and _is_clean(report["train_vs_val"])
+    reuse_ok = not eval_dir or not report.get("train_vs_reuse_splits") or not (
+        report["train_vs_reuse_splits"]["exact_duplicates"] or report["train_vs_reuse_splits"]["n_held_out_values_in_train"])
+    report["clean"] = (not bad_split and _is_clean(report["train_vs_val"]) and reuse_ok
                        and (not eval_dir or (_is_clean(report["train_vs_eval"]) and not report["val_vs_eval_exact"])))
     return report
 
