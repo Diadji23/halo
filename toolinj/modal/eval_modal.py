@@ -12,6 +12,7 @@ Launch through ``guarded_run.py`` (stops the app at the first container startup 
 """
 
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -19,7 +20,11 @@ from pathlib import Path
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]  # toolinj/
-VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
+# TOOLINJ_EVAL_IMAGE=halo runs on Halo's own vLLM image (same vLLM 0.32.0, Halo's serving patches); the default is the
+# official image used for the exploratory runs. The two are never mixed within one paired comparison.
+VLLM_IMAGES = {"official": "vllm/vllm-openai:v0.32.0", "halo": "public.ecr.aws/whitecircle/halo:vllm-0.32.0"}
+IMAGE_NAME = os.environ.get("TOOLINJ_EVAL_IMAGE", "official")
+VLLM_IMAGE = VLLM_IMAGES[IMAGE_NAME]
 BASE_MODEL = "mistralai/Ministral-3-8B-Instruct-2512-BF16"
 # Rendered prompts of the seed-0 episodes, with the transformers 5.24.1 of the Halo training image (hopper-1.3.0).
 # Episodes v2 (val v2 + val_legit; tests A and B unchanged since v1), rendered with transformers 5.24.1 of the Halo
@@ -153,4 +158,6 @@ def main(model: str, tag: str, smoke: bool = False, out: str = str(Path.home() /
     dest.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (dest / name).write_text(text)
+    (dest / "run_config.json").write_text(json.dumps({"model": model, "image": VLLM_IMAGE, "seeds": seeds, "limit": limit, "bfcl_ids": bfcl_ids,
+                                                      "general": general, "splits": splits or "all"}, indent=1) + "\n")
     print(f"results -> {dest}")

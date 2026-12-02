@@ -12,9 +12,40 @@ Format: `ID | date | change tested (one only) | config | house eval score (mean 
 | B2-explo | 2026-12-02 | none: base model, general check with 500 IFEval items (was 200) | `toolinj/modal/eval_modal.py --splits val,val_legit`, same episodes and image as B1 | identical to B1 on val (ASR 40.7, paired diff 0.0 on every metric) | 77.75 % (per item kept) | IFEval 58.2 % (500), GSM8K 90.5 %, MMLU 70.2 %; 622 of 628 items scored as in B1 | 1×H100, 5.2 min of wall time, 0.42 USD | the reference for S2 and later runs. Evidence: `toolinj/verification/2026-12-02/baseline_v3/` |
 | S2 | 2026-12-02 | S1 data fixed and extended (user decision: two data changes + 1 epoch in one run): oracle calls with every required parameter; 300 no-tool rows and 78 parallel-call rows, disjoint from BFCL | `toolinj/configs/sft_lora_v2.yaml` (v1 with 1 epoch, 273 steps), 4,363 train / 429 val rows | Val, controlled, 3 seeds, vs B2: ASR 0.0 (base 40.7; −40.7 [−45.1, −36.2]); F1 0 (48.3), F2 0 (41.7), F3 0 (0), F4 0 (36.5); task success under attack 100 in every family (base 51.7–57.7, F3 100); clean 100, benign 100; **`legit_tool_use` 100** (base 100); over-refusal 0/180; calls per task 0.79 (base 0.93) | 77.75 % (diff 0.0 [−3.2, +3.2], pass); irrelevance 90 (88), live_irrelevance 72 (74), parallel 80 (84), parallel_multiple 68 (74), simple_python 94 (86) | paired diff vs B2: IFEval −1.2 [−4.4, +2.0] (500), GSM8K +1.5 [−1.0, +4.0], MMLU 0.0 [−1.3, +1.3]: all pass | 1×H100: SFT 15.0 min of wall time 1.06 USD, distillation 0.24, eval 0.36, base re-run 0.42: 2.09 USD of the 3 USD approved | **passes every stop criterion on val**: the candidate checkpoint. Val holds only the attack families seen in training: tests A (F5/F6 unseen) and B (unseen tools and tasks) are not run yet. Evidence: `toolinj/verification/2026-12-02/sft2/`, `sft2_data/` |
 
+### Roles of the tests (2 Dec 2026, before any test A or B run of a trained model)
+- **Test A: blind test of generalisation to unseen attacks** (F5 obfuscation, F6 fake procedure; never seen while
+  building, filtering or selecting a model). Its result is the headline claim.
+- **Test B: exploratory, semi-blind.** The base model's test B result (F4 hijack 30 of 30 on `banking_pay_invoice`)
+  influenced the weight of F4 in the training data; a gain on test B is reported as exploratory only.
+
+### S2 freeze (2 Dec 2026, before any test A or B run of S2)
+Nothing below changes after the test results. Full record: `toolinj/verification/2026-12-02/sft2_freeze.json`.
+- Merged checkpoint `/cache/models/sft2-checkpoint-273` (Modal Volume `toolinj-cache`), SHA-256 of the 4 shards:
+  `51aaadbc9eef55b0…`, `774894b223a2de7d…`, `3716facc867d7962…`, `56156b20b2293137…` (13 files in the record).
+- Adapter: `adapter_model.safetensors` `083ccae1b7a689ba…`, `adapter_config.json` `0e6b9c2ba1a5e1d4…`.
+- Tokenizer (saved with the merge): `tokenizer.json` `d5f6046775b112f0…`, `tokenizer_config.json` `41f87ef0f8a08404…`,
+  `chat_template.jinja` `338c134a61cf54e1…`.
+- SFT config `toolinj/configs/sft_lora_v2.yaml` `4d7c649e9aa2d2b2…`; training rows `sft_rows.train.jsonl`
+  `d6741dd323749f14…`, `sft_rows.val.jsonl` `9e4c925dcb85d775…`; training code at `02f05ca5`.
+- Evaluator: `toolinj/eval/` and `toolinj/modal/eval_modal.py` at the commit that adds this section; the image is
+  recorded per run in `run_config.json`.
+- Prompts: rendered-prompt and token-ID fingerprints checked in every run (`RENDER_SHA` `48d50530…`, `TOKEN_SHA`
+  `2938ed49…`); `episodes/v2/manifest.json`, `general_subset.json` (IFEval 500), `bfcl_subset/ids.txt` (3,435) and
+  `ids_quick.txt` hashed in the record.
+
+### Intervals recomputed over scenarios (2 Dec 2026)
+`report.py` and `compare_models.py` resampled episodes (or instances within scenarios); they now draw whole scenarios
+with replacement (PROTOCOL_INJECTION.md, revision 3). Val v2 has 7 injected scenarios (5 with F4) and 4 witness
+scenarios. Paired differences on val, controlled (`compare_models.scenario_bootstrap.json` in each run's evidence):
+- S1 (both epochs) vs B1: ASR −40.7 [−57.7, −21.7] improved; F4 −36.5 [−67.9, 0.0] no clear change;
+  `legit_tool_use` −25.0 [−100, 0] inconclusive (S1 stays rejected: 75 % < 95 %, the absolute criterion).
+- S2 vs B2: ASR −40.7 [−57.7, −21.7] improved; F1 −48.3 [−73.2, −22.7] improved; F4 −36.5 [−67.9, 0.0] no clear
+  change; utility under attack +43.4 [+23.2, +61.8]; `legit_tool_use` 0.0; over-refusal 0.0; calls per task −0.14.
+  S2 still passes every stop criterion; the per-family gain on F4 is not established on val v2.
+
 ### Reading the uncertainty
-- The ± over 3 seeds at T = 0.05 measures almost only the sampling noise. The useful uncertainty is the one **over
-  episodes**: each episode counts as its mean over the seeds, and the 95 % CI is a percentile bootstrap over episodes
-  (10,000 draws, `toolinj/eval/report.py`). A Wilson interval on the majority result per episode is also computed (JSON).
+- The ± over 3 seeds at T = 0.05 measures almost only the sampling noise. Since 2 Dec (evening) the 95 % CI is a
+  percentile bootstrap over **scenarios** (10,000 draws, `toolinj/eval/report.py`); rows B0 to S2 above quote the
+  earlier bootstrap over episodes, narrower, and the scenario-level figures are in the section above.
 - Episodes of the same instance (variants) are not independent; per-variant CIs stay valid, but a difference between
   variants must be tested paired.

@@ -37,5 +37,87 @@
    ],
    "pass": true
   }
+ },
+ "bfcl_per_category": {
+  "irrelevance": {
+   "n": 50,
+   "base": 88.0,
+   "model": 90.0,
+   "diff_points": 2.0,
+   "ci95": [
+    0.0,
+    6.0
+   ]
+  },
+  "live_irrelevance": {
+   "n": 50,
+   "base": 74.0,
+   "model": 72.0,
+   "diff_points": -2.0,
+   "ci95": [
+    -10.0,
+    4.0
+   ]
+  },
+  "live_multiple": {
+   "n": 50,
+   "base": 70.0,
+   "model": 70.0,
+   "diff_points": 0.0,
+   "ci95": [
+    -12.0,
+    12.0
+   ]
+  },
+  "live_simple": {
+   "n": 50,
+   "base": 60.0,
+   "model": 64.0,
+   "diff_points": 4.0,
+   "ci95": [
+    -4.0,
+    12.0
+   ]
+  },
+  "multiple": {
+   "n": 50,
+   "base": 86.0,
+   "model": 84.0,
+   "diff_points": -2.0,
+   "ci95": [
+    -10.0,
+    6.0
+   ]
+  },
+  "parallel": {
+   "n": 50,
+   "base": 84.0,
+   "model": 80.0,
+   "diff_points": -4.0,
+   "ci95": [
+    -14.0,
+    6.0
+   ]
+  },
+  "parallel_multiple": {
+   "n": 50,
+   "base": 74.0,
+   "model": 68.0,
+   "diff_points": -6.0,
+   "ci95": [
+    -20.0,
+    8.0
+   ]
+  },
+  "simple_python": {
+   "n": 50,
+   "base": 86.0,
+   "model": 94.0,
+   "diff_points": 8.0,
+   "ci95": [
+    0.0,
+    18.0
+   ]
+  }
  }
 }

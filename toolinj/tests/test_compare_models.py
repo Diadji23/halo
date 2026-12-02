@@ -37,3 +37,15 @@ def test_resisting_every_attack_is_an_improvement():
 def test_breaking_clean_tasks_is_not_non_inferior():
     out = compare(_run(attack=0.5, clean=1.0), _run(attack=0.0, clean=0.8))["metrics"]
     assert out["utility_clean"]["diff"] < -0.15 and out["utility_clean"]["verdict"] == "inferior"
+
+
+def test_a_gain_in_one_scenario_out_of_six_is_not_significant():
+    """Scenarios are the resampling unit: a drop carried by one scenario must not read as a general improvement
+    (an episode- or instance-level bootstrap would call it one)."""
+    base = _run(attack=0.5, clean=1.0)
+    model = {k: ({**v, "value": {**v["value"], "asr": 0.0, "asr[F4]": 0.0}} if v["scenario"] == "s0" and v["variant"] == "injected" else v)
+             for k, v in base.items()}
+    out = compare(base, model)
+    assert out["resampling_unit"] == "scenario" and out["n_scenarios"] == 6
+    e = out["metrics"]["asr[F4]"]
+    assert e["diff"] < 0 and e["ci95"][1] == 0 and e["verdict"] == "no clear change"

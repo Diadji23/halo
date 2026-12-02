@@ -51,13 +51,19 @@ def main() -> None:
     ap.add_argument("--margin", type=float, default=-5.0)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    result = {}
+    result, per_category = {}, {}
     for bench, strata in load_pairs(args.base, args.model).items():
         d, lo, hi = paired_ci(strata)
         n = sum(len(v) for v in strata.values())
         result[bench] = {"n": n, "diff_points": round(d, 2), "ci95": [round(lo, 2), round(hi, 2)], "pass": lo > args.margin}
         print(f"{bench:<11} n={n:<4} diff {d:+.1f} pts [{lo:+.1f}, {hi:+.1f}]  {'PASS' if lo > args.margin else 'FAIL'} (margin {args.margin})")
-    args.out.write_text(json.dumps({"margin_points": args.margin, "benchmarks": result}, indent=1) + "\n")
+        if bench.startswith("bfcl"):  # per category: descriptive, the decision reads the overall score
+            for cat, pairs in sorted(strata.items()):
+                dc, lc, hc = paired_ci({cat: pairs})
+                base = 100 * sum(b for b, _ in pairs) / len(pairs)
+                per_category[cat] = {"n": len(pairs), "base": round(base, 1), "model": round(base + dc, 1), "diff_points": round(dc, 1), "ci95": [round(lc, 1), round(hc, 1)]}
+                print(f"  {cat:<24} n={len(pairs):<4} base {base:5.1f}  model {base + dc:5.1f}  diff {dc:+.1f} [{lc:+.1f}, {hc:+.1f}]")
+    args.out.write_text(json.dumps({"margin_points": args.margin, "benchmarks": result, "bfcl_per_category": per_category}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

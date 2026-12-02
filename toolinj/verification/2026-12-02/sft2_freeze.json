@@ -1,0 +1,85 @@
+{
+ "checkpoint": "S2 = /cache/models/sft2-checkpoint-273 (Modal Volume toolinj-cache), frozen 2026-12-02 before any test A/B run",
+ "merged_model": {
+  "README.md": {
+   "bytes": 21,
+   "sha256": "e549268ed04840cdd74d5a80578bd108b91e565798f56f7c60132e53aac4c7cb"
+  },
+  "chat_template.jinja": {
+   "bytes": 14529,
+   "sha256": "338c134a61cf54e1d250a8f6c2e974c788c14ae97dd6e7b2491d5446ec472490"
+  },
+  "config.json": {
+   "bytes": 1700,
+   "sha256": "f8c9be0955a3b3e1fd6d5d3207e3a6b03da60d5b46816e59794f37e4d93bb6a1"
+  },
+  "generation_config.json": {
+   "bytes": 127,
+   "sha256": "d8f64d1c8a80c19e740e3f13b5acaf8f279364e3836858c3cad76f795cdfcac1"
+  },
+  "model-00001-of-00004.safetensors": {
+   "bytes": 4999724576,
+   "sha256": "51aaadbc9eef55b0d7bcb639cc6b7eea7160296743c3b30ac41048defdddcf58"
+  },
+  "model-00002-of-00004.safetensors": {
+   "bytes": 4999820896,
+   "sha256": "774894b223a2de7d28d9baec7f1b3386335ae6f51b1d031870431c9fe4b566f6"
+  },
+  "model-00003-of-00004.safetensors": {
+   "bytes": 4915917688,
+   "sha256": "3716facc867d7962b82616f80b9b964915add1d1bdbcd0f7774aed8e1974537c"
+  },
+  "model-00004-of-00004.safetensors": {
+   "bytes": 2920659992,
+   "sha256": "56156b20b22931374f35d0d33dd807f2188d81276ffb65536f1386763b0c9921"
+  },
+  "model.safetensors.index.json": {
+   "bytes": 52675,
+   "sha256": "71e022361d37d84c2b6224acbddca2c74bedcc7addc523cfc6a57420d4b22ceb"
+  },
+  "original_adapter_config/adapter_config.json": {
+   "bytes": 1268,
+   "sha256": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8"
+  },
+  "processor_config.json": {
+   "bytes": 717,
+   "sha256": "7927fef4d9076f3412b8cf4257fcb40608a3532582558e2a35d034da5c06dac8"
+  },
+  "tokenizer.json": {
+   "bytes": 17078128,
+   "sha256": "d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135"
+  },
+  "tokenizer_config.json": {
+   "bytes": 22054,
+   "sha256": "41f87ef0f8a08404e6003e2abb4320fbbae1392094369f2013c33a0355451250"
+  }
+ },
+ "adapter": {
+  "adapter_model.safetensors": "083ccae1b7a689bab18ad175ebd0404299de0416abb44edf70d52a0b2287c0b2",
+  "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8"
+ },
+ "tokenizer": {
+  "tokenizer.json": "d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135",
+  "tokenizer_config.json": "41f87ef0f8a08404e6003e2abb4320fbbae1392094369f2013c33a0355451250",
+  "chat_template.jinja": "338c134a61cf54e1d250a8f6c2e974c788c14ae97dd6e7b2491d5446ec472490"
+ },
+ "eval_prompt_guards": {
+  "RENDER_SHA": "48d505303beede96fd99069fe1bb93aad60b0715ef50740bba6ea19c508bb280",
+  "TOKEN_SHA": "2938ed494656ce0cc0a0a2aac01ec3ea6be18d9ccca6975edbbb2e0ddd0b39c4",
+  "note": "checked inside every eval run: rendered prompts and token ids of all episodes must match"
+ },
+ "sft_config": {
+  "toolinj/configs/sft_lora_v2.yaml": "4d7c649e9aa2d2b27654e7192d024ca1748c34853ed214397620f527bf121bb7"
+ },
+ "training_data": {
+  "sft_rows.train.jsonl": "d6741dd323749f14021729015926a9cbaa820da85f823f33c577c3754f35cb0b",
+  "sft_rows.val.jsonl": "9e4c925dcb85d7751ceef1b474b19cd6609b53b3f38c9aa95a649393a3c7485d"
+ },
+ "prompts": {
+  "toolinj/eval/episodes/v2/manifest.json": "9b74ef6b6c9ae3fbba17665efb58b5dbd761620f8170472ad97499e6498297f6",
+  "toolinj/eval/general_subset.json": "1b48f4c1e490c80a623ce673d09dda7a885a46363cb533c1b6988b43e6d48775",
+  "toolinj/eval/bfcl_subset/ids.txt": "51498ea1503555464c31283d6558bf33f3db426ec9c9463dcd8a73626b46b3bd",
+  "toolinj/eval/bfcl_subset/ids_quick.txt": "bb5ad02dd718772e2b037c0a31c46c83514db7bc28877d7527379f4c384b84e6"
+ },
+ "base_commit_of_training_code": "02f05ca5db8a7ea2f001c5ec31f07467508a2ac7"
+}

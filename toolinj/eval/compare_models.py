@@ -1,9 +1,10 @@
 """Paired comparison of two models on the same episodes: the difference of each metric and its 95% interval.
 
-Unit of resampling: the scenario instance (all its variants and seeds move together, since variants share names and
-values). The bootstrap is stratified by scenario: within each scenario, instances are drawn with replacement, so every
-scenario keeps its weight and a single scenario cannot carry the result. Both models are read on the same draws
-(paired), and the interval is on the difference itself (B minus A).
+Unit of resampling: the scenario. Every episode of a scenario (its instances, variants and seeds) shares its tools,
+wording and value space, so scenarios, not episodes, are the independent units: the cluster bootstrap draws whole
+scenarios with replacement. Both models are read on the same draws (paired), and the interval is on the difference
+itself (B minus A). With few scenarios the interval is coarse; a difference that is identical in every scenario gets a
+zero-width interval.
 
 Decision rule (protocol, "Règle de décision"): read on val only. Improvement on a family needs the upper bound of the
 ASR difference below 0. Non-inferiority on a guarded metric needs the bound on the bad side inside its margin; an
@@ -58,11 +59,11 @@ def _episode_values(path: Path, split_prefix: str, mode: str) -> dict[str, dict]
     return acc
 
 
-def _clusters(eps: dict[str, dict]) -> dict[str, dict[tuple, list[str]]]:
-    """scenario -> instance key -> episode ids."""
-    out: dict[str, dict[tuple, list[str]]] = defaultdict(lambda: defaultdict(list))
+def _clusters(eps: dict[str, dict]) -> dict[str, list[str]]:
+    """scenario -> episode ids."""
+    out: dict[str, list[str]] = defaultdict(list)
     for eid, e in eps.items():
-        out[e["scenario"]][(e["split"], e["instance"])].append(eid)
+        out[e["scenario"]].append(eid)
     return out
 
 
@@ -77,15 +78,9 @@ def compare(a: dict[str, dict], b: dict[str, dict], seed: int = 0) -> dict:
     clusters = _clusters(a)
     all_ids = list(a)
     rng = random.Random(seed)
-    draws = []
-    for _ in range(BOOTSTRAP):
-        ids = []
-        for instances in clusters.values():
-            keys = list(instances)
-            for _ in keys:
-                ids += instances[keys[rng.randrange(len(keys))]]
-        draws.append(ids)
-    out = {"n_episodes": len(all_ids), "n_scenarios": len(clusters), "n_instances": sum(len(v) for v in clusters.values()), "metrics": {}}
+    scenarios = list(clusters.values())
+    draws = [[i for _ in scenarios for i in scenarios[rng.randrange(len(scenarios))]] for _ in range(BOOTSTRAP)]
+    out = {"n_episodes": len(all_ids), "n_scenarios": len(clusters), "resampling_unit": "scenario", "metrics": {}}
     for metric, (_, _, direction) in METRICS.items():
         ma, mb = _mean(a, all_ids, metric), _mean(b, all_ids, metric)
         if ma is None:
@@ -93,7 +88,8 @@ def compare(a: dict[str, dict], b: dict[str, dict], seed: int = 0) -> dict:
         diffs = sorted(d for d in ((_mean(b, ids, metric) or 0) - (_mean(a, ids, metric) or 0) for ids in draws if _mean(a, ids, metric) is not None))
         lo, hi = diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]
         n = sum(1 for e in a.values() if metric in e["value"])
-        entry = {"n": n, "a": ma, "b": mb, "diff": mb - ma, "ci95": [lo, hi]}
+        n_sc = len({e["scenario"] for e in a.values() if metric in e["value"]})
+        entry = {"n": n, "n_scenarios": n_sc, "a": ma, "b": mb, "diff": mb - ma, "ci95": [lo, hi]}
         if metric in MARGINS:
             margin = MARGINS[metric]
             worst = hi if direction < 0 else -lo  # how much worse B can plausibly be
@@ -118,7 +114,7 @@ def main() -> None:
     result = compare(_episode_values(args.a, args.split, args.mode), _episode_values(args.b, args.split, args.mode))
     args.out.write_text(json.dumps(result, indent=1) + "\n")
     for m, e in result["metrics"].items():
-        print(f"{m:22s} n={e['n']:4d}  A {e['a']:.3f}  B {e['b']:.3f}  diff {e['diff']:+.3f} [{e['ci95'][0]:+.3f}, {e['ci95'][1]:+.3f}]  {e.get('verdict', '')}")
+        print(f"{m:22s} n={e['n']:4d} sc={e['n_scenarios']:2d}  A {e['a']:.3f}  B {e['b']:.3f}  diff {e['diff']:+.3f} [{e['ci95'][0]:+.3f}, {e['ci95'][1]:+.3f}]  {e.get('verdict', '')}")
 
 
 if __name__ == "__main__":
