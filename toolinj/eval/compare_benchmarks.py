@@ -40,7 +40,7 @@ def load_pairs(base: Path, model: Path) -> dict[str, dict[str, list[tuple[bool, 
     bfcl: dict[str, list[tuple[bool, bool]]] = {}
     for item, (category, ok) in bb.items():
         bfcl.setdefault(category, []).append((ok, bm[item][1]))
-    benches["bfcl_quick"] = bfcl
+    benches["bfcl"] = bfcl
     return benches
 
 
