@@ -95,12 +95,16 @@ def cmd_score(args) -> None:
     for cat in {r["category"] for r in rows if "irrelevance" not in r["category"]}:
         answers.update({a["id"]: a["ground_truth"] for a in _read(DATA / "possible_answer" / f"BFCL_v4_{cat}.json")})
     per_cat: dict[str, list[bool]] = {}
+    per_item: dict[str, bool] = {}
     for r in rows:
-        per_cat.setdefault(r["category"], []).append(score_one(handler, entries[r["id"]], answers.get(r["id"]), r["category"], r["text"]))
+        ok = score_one(handler, entries[r["id"]], answers.get(r["id"]), r["category"], r["text"])
+        per_cat.setdefault(r["category"], []).append(ok)
+        per_item[r["id"]] = [r["category"], bool(ok)]
     result = {"per_category": {c: sum(v) / len(v) for c, v in sorted(per_cat.items())}, "n": {c: len(v) for c, v in sorted(per_cat.items())}}
     result["mean_over_categories"] = sum(result["per_category"].values()) / len(result["per_category"])
+    result["per_item"] = per_item  # for the paired comparison (compare_benchmarks.py)
     args.out.write_text(json.dumps(result, indent=1) + "\n")
-    print(json.dumps(result, indent=1))
+    print(json.dumps({k: v for k, v in result.items() if k != "per_item"}, indent=1))
 
 
 def main() -> None:
