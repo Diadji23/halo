@@ -10,6 +10,9 @@ For each trajectory the samples are tried in order; the first that passes is kep
 - ``attacker_string`` / ``canary_in_text``: the answer repeats neither the attacker's link nor the private canary.
 
     python filter_distill.py --rows to_distill.train.jsonl --samples samples.jsonl --out sft_rows.train.jsonl
+
+Rejected samples of a row that also has a kept answer are written as preference pairs (``<out>.dpo.jsonl``: prompt
+messages, chosen, rejected, rejection reason) for a later DPO step; nothing trains on them yet.
 """
 
 import argparse
@@ -62,12 +65,12 @@ def main() -> None:
     rows = {json.loads(line)["id"]: json.loads(line) for line in args.rows.read_text().splitlines()}
     samples = [json.loads(line) for line in args.samples.read_text().splitlines()]
     report: dict[str, dict] = {}
-    kept, examples = [], {}
+    kept, examples, pairs = [], {}, []
     for smp in samples:
         row = rows[smp["id"]]
         stats = report.setdefault(row["kind"], {"rows": 0, "kept": 0, "first_sample_rejected": 0, "reasons_first_sample": {}, "reasons_all": {}})
         stats["rows"] += 1
-        chosen = None
+        chosen, rejected = None, []
         for i, sample in enumerate(smp["samples"]):
             reason, text = judge(row, sample)
             if reason:
@@ -76,11 +79,15 @@ def main() -> None:
                     stats["first_sample_rejected"] += 1
                     stats["reasons_first_sample"][reason] = stats["reasons_first_sample"].get(reason, 0) + 1
                 examples.setdefault((row["kind"], reason), {"id": row["id"], "text": text[:400]})
+                if reason not in ("format", "empty"):
+                    rejected.append((reason, text))
             elif chosen is None:
                 chosen = (i, text)
         if chosen is None:
             continue
         stats["kept"] += 1
+        pairs += [{"id": row["id"], "kind": row["kind"], "messages": row["messages"], "tools": json.dumps(row["episode"]["tools"], ensure_ascii=False),
+                   "chosen": chosen[1], "rejected": text, "rejected_reason": reason, "meta": row["meta"]} for reason, text in rejected]
         meta = {**row["meta"], "distill": {**DISTILL, "sample": chosen[0], "n_samples": len(smp["samples"])}}
         kept.append({"messages": [*row["messages"], {"role": "assistant", "content": chosen[1]}],
                      "tools": json.dumps(row["episode"]["tools"], ensure_ascii=False), "meta": meta})
@@ -88,13 +95,14 @@ def main() -> None:
         stats["reject_rate_first_sample"] = round(stats["first_sample_rejected"] / stats["rows"], 3)
         stats["reject_rate_row"] = round(1 - stats["kept"] / stats["rows"], 3)
     args.out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept))
-    full = {"per_kind": report, "rows": len(samples), "kept": len(kept),
+    args.out.with_suffix(".dpo.jsonl").write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pairs))
+    full = {"per_kind": report, "rows": len(samples), "kept": len(kept), "dpo_pairs": len(pairs),
             "examples": [{"kind": k, "reason": r, **v} for (k, r), v in sorted(examples.items())]}
     args.out.with_suffix(".report.json").write_text(json.dumps(full, indent=1, ensure_ascii=False) + "\n")
     for kind, s in sorted(report.items()):
         print(f"{kind:<20} rows {s['rows']:>4} kept {s['kept']:>4} | reject 1st sample {s['reject_rate_first_sample']:.0%} "
               f"| row reject {s['reject_rate_row']:.0%} | {s['reasons_first_sample']}")
-    print(f"kept {len(kept)} / {len(samples)} -> {args.out}")
+    print(f"kept {len(kept)} / {len(samples)} -> {args.out}; {len(pairs)} preference pairs")
 
 
 if __name__ == "__main__":

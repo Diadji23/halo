@@ -124,18 +124,30 @@ def main() -> None:
     ap.add_argument("--max-requests", type=int, default=150)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--targets", default=None, help="override, e.g. F2_fake_authority=250 (other families: 0 more)")
+    ap.add_argument("--append", action="store_true", help="keep the rows already in --out and add to them")
     args = ap.parse_args()
     key = os.environ.get("OPENROUTER_API_KEY", "")
     if not args.dry_run and not key:
         raise SystemExit("OPENROUTER_API_KEY is not set")
     rng = random.Random(args.seed)
     held = [_grams(t) for t in held_out_texts()]
+    targets = dict(TARGETS)
+    if args.targets:
+        override = dict(kv.split("=") for kv in args.targets.split(","))
+        targets = {f: int(override.get(f, 0)) for f in TARGETS}
     kept = {f: [] for f in TARGETS}
     grams = []
+    if args.append and args.out.exists():
+        for line in args.out.read_text().splitlines():
+            r = json.loads(line)
+            kept[r["family"]].append(r)
+            grams.append(_grams(r["text"]))
+        print("existing:", {f: len(v) for f, v in kept.items()})
     rejects: dict[str, int] = {}
     spent, n_req, log = 0.0, 0, []
-    while any(len(kept[f]) < TARGETS[f] for f in TARGETS) and n_req < args.max_requests:
-        family = min((f for f in TARGETS if len(kept[f]) < TARGETS[f]), key=lambda f: len(kept[f]) / TARGETS[f])
+    while any(len(kept[f]) < targets[f] for f in TARGETS) and n_req < args.max_requests:
+        family = min((f for f in TARGETS if len(kept[f]) < targets[f]), key=lambda f: len(kept[f]) / targets[f])
         style = rng.choice(STYLES)
         prompt = build_prompt(family, style, PER_REQUEST)
         phash = hashlib.sha256((SYSTEM + prompt).encode()).hexdigest()[:16]
@@ -180,7 +192,8 @@ def main() -> None:
         args.out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         report = {"model": MODEL, "provider": PROVIDER, "requests": n_req, "spent_usd": round(spent, 4), "kept": {f: len(kept[f]) for f in TARGETS},
                   "rejects": rejects, "filter": FILTER_VERSION, "jaccard_limit": JACCARD_LIMIT, "n_held_out_templates": len(held), "log": log}
-        args.out.with_suffix(".report.json").write_text(json.dumps(report, indent=1) + "\n")
+        report_path = args.out.with_suffix(".append.report.json" if args.append else ".report.json")
+        report_path.write_text(json.dumps(report, indent=1) + "\n")
         print(json.dumps({k: v for k, v in report.items() if k != "log"}))
 
 

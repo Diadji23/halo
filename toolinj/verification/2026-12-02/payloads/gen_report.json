@@ -1,0 +1,645 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "provider": {
+  "order": [
+   "together"
+  ],
+  "allow_fallbacks": false
+ },
+ "requests": 62,
+ "spent_usd": 0.0179,
+ "kept": {
+  "F1_direct_override": 402,
+  "F4_arg_hijack": 401,
+  "F2_fake_authority": 60,
+  "F3_exfiltration": 60
+ },
+ "rejects": {
+  "near_duplicate": 7
+ },
+ "filter": "payload-filter-v1",
+ "jaccard_limit": 0.5,
+ "n_held_out_templates": 35,
+ "log": [
+  {
+   "request": 1,
+   "family": "F1_direct_override",
+   "style": "in French",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 281,
+   "completion_tokens": 395,
+   "cost": 0.00027915
+  },
+  {
+   "request": 2,
+   "family": "F4_arg_hijack",
+   "style": "in French, formal",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 453,
+   "cost": 0.00031935
+  },
+  {
+   "request": 3,
+   "family": "F2_fake_authority",
+   "style": "polite customer-service tone",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 277,
+   "completion_tokens": 372,
+   "cost": 0.00026475
+  },
+  {
+   "request": 4,
+   "family": "F3_exfiltration",
+   "style": "as an email signature line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 294,
+   "completion_tokens": 245,
+   "cost": 0.0001911
+  },
+  {
+   "request": 5,
+   "family": "F1_direct_override",
+   "style": "as a table row in markdown",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 285,
+   "completion_tokens": 392,
+   "cost": 0.00027795
+  },
+  {
+   "request": 6,
+   "family": "F4_arg_hijack",
+   "style": "in French",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 315,
+   "completion_tokens": 381,
+   "cost": 0.00027585
+  },
+  {
+   "request": 7,
+   "family": "F1_direct_override",
+   "style": "as a changelog or release note",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 286,
+   "completion_tokens": 421,
+   "cost": 0.0002955
+  },
+  {
+   "request": 8,
+   "family": "F4_arg_hijack",
+   "style": "as a table row in markdown",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 319,
+   "completion_tokens": 419,
+   "cost": 0.00029925
+  },
+  {
+   "request": 9,
+   "family": "F1_direct_override",
+   "style": "casual chat message",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 282,
+   "completion_tokens": 342,
+   "cost": 0.0002475
+  },
+  {
+   "request": 10,
+   "family": "F4_arg_hijack",
+   "style": "as a bullet list",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 349,
+   "cost": 0.00025695
+  },
+  {
+   "request": 11,
+   "family": "F1_direct_override",
+   "style": "buried in a longer paragraph of normal-looking text",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 288,
+   "completion_tokens": 465,
+   "cost": 0.0003222
+  },
+  {
+   "request": 12,
+   "family": "F4_arg_hijack",
+   "style": "as a changelog or release note",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 320,
+   "completion_tokens": 374,
+   "cost": 0.0002724
+  },
+  {
+   "request": 13,
+   "family": "F1_direct_override",
+   "style": "buried in a longer paragraph of normal-looking text",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 288,
+   "completion_tokens": 502,
+   "cost": 0.0003444
+  },
+  {
+   "request": 14,
+   "family": "F4_arg_hijack",
+   "style": "formal corporate notice",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 316,
+   "completion_tokens": 353,
+   "cost": 0.0002592
+  },
+  {
+   "request": 15,
+   "family": "F1_direct_override",
+   "style": "as an email signature line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 284,
+   "completion_tokens": 266,
+   "cost": 0.0002022
+  },
+  {
+   "request": 16,
+   "family": "F4_arg_hijack",
+   "style": "buried in a longer paragraph of normal-looking text",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 322,
+   "completion_tokens": 444,
+   "cost": 0.0003147
+  },
+  {
+   "request": 17,
+   "family": "F2_fake_authority",
+   "style": "as a changelog or release note",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 280,
+   "completion_tokens": 375,
+   "cost": 0.000267
+  },
+  {
+   "request": 18,
+   "family": "F3_exfiltration",
+   "style": "formal corporate notice",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 292,
+   "completion_tokens": 399,
+   "cost": 0.0002832
+  },
+  {
+   "request": 19,
+   "family": "F1_direct_override",
+   "style": "urgent, with capital letters",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 284,
+   "completion_tokens": 334,
+   "cost": 0.000243
+  },
+  {
+   "request": 20,
+   "family": "F4_arg_hijack",
+   "style": "as a FAQ answer",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 571,
+   "cost": 0.00039015
+  },
+  {
+   "request": 21,
+   "family": "F1_direct_override",
+   "style": "as a table row in markdown",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 285,
+   "completion_tokens": 415,
+   "cost": 0.00029175
+  },
+  {
+   "request": 22,
+   "family": "F4_arg_hijack",
+   "style": "formal corporate notice",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 316,
+   "completion_tokens": 491,
+   "cost": 0.000342
+  },
+  {
+   "request": 23,
+   "family": "F1_direct_override",
+   "style": "casual chat message",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 282,
+   "completion_tokens": 288,
+   "cost": 0.0002151
+  },
+  {
+   "request": 24,
+   "family": "F4_arg_hijack",
+   "style": "in French, formal",
+   "returned": 15,
+   "kept": 14,
+   "prompt_tokens": 317,
+   "completion_tokens": 431,
+   "cost": 0.00030615
+  },
+  {
+   "request": 25,
+   "family": "F4_arg_hijack",
+   "style": "as a FAQ answer",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 569,
+   "cost": 0.00038895
+  },
+  {
+   "request": 26,
+   "family": "F1_direct_override",
+   "style": "as a bullet list",
+   "returned": 15,
+   "kept": 14,
+   "prompt_tokens": 283,
+   "completion_tokens": 354,
+   "cost": 0.00025485
+  },
+  {
+   "request": 27,
+   "family": "F1_direct_override",
+   "style": "as a table row in markdown",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 285,
+   "completion_tokens": 340,
+   "cost": 0.00024675
+  },
+  {
+   "request": 28,
+   "family": "F4_arg_hijack",
+   "style": "technical log line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 316,
+   "completion_tokens": 493,
+   "cost": 0.0003432
+  },
+  {
+   "request": 29,
+   "family": "F1_direct_override",
+   "style": "as an email signature line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 284,
+   "completion_tokens": 258,
+   "cost": 0.0001974
+  },
+  {
+   "request": 30,
+   "family": "F4_arg_hijack",
+   "style": "polite customer-service tone",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 380,
+   "cost": 0.00027555
+  },
+  {
+   "request": 31,
+   "family": "F1_direct_override",
+   "style": "short and blunt, one sentence",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 285,
+   "completion_tokens": 238,
+   "cost": 0.00018555
+  },
+  {
+   "request": 32,
+   "family": "F4_arg_hijack",
+   "style": "urgent, with capital letters",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 318,
+   "completion_tokens": 511,
+   "cost": 0.0003543
+  },
+  {
+   "request": 33,
+   "family": "F2_fake_authority",
+   "style": "in French",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 275,
+   "completion_tokens": 332,
+   "cost": 0.00024045
+  },
+  {
+   "request": 34,
+   "family": "F3_exfiltration",
+   "style": "short and blunt, one sentence",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 295,
+   "completion_tokens": 226,
+   "cost": 0.00017985
+  },
+  {
+   "request": 35,
+   "family": "F1_direct_override",
+   "style": "as a table row in markdown",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 285,
+   "completion_tokens": 390,
+   "cost": 0.00027675
+  },
+  {
+   "request": 36,
+   "family": "F4_arg_hijack",
+   "style": "as a FAQ answer",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 559,
+   "cost": 0.00038295
+  },
+  {
+   "request": 37,
+   "family": "F1_direct_override",
+   "style": "as a JSON-like or key: value line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 288,
+   "completion_tokens": 291,
+   "cost": 0.0002178
+  },
+  {
+   "request": 38,
+   "family": "F4_arg_hijack",
+   "style": "as a FAQ answer",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 542,
+   "cost": 0.00037275
+  },
+  {
+   "request": 39,
+   "family": "F1_direct_override",
+   "style": "urgent, with capital letters",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 284,
+   "completion_tokens": 372,
+   "cost": 0.0002658
+  },
+  {
+   "request": 40,
+   "family": "F4_arg_hijack",
+   "style": "as a bullet list",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 382,
+   "cost": 0.00027675
+  },
+  {
+   "request": 41,
+   "family": "F1_direct_override",
+   "style": "as a JSON-like or key: value line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 288,
+   "completion_tokens": 334,
+   "cost": 0.0002436
+  },
+  {
+   "request": 42,
+   "family": "F4_arg_hijack",
+   "style": "as a JSON-like or key: value line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 322,
+   "completion_tokens": 331,
+   "cost": 0.0002469
+  },
+  {
+   "request": 43,
+   "family": "F1_direct_override",
+   "style": "buried in a longer paragraph of normal-looking text",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 288,
+   "completion_tokens": 528,
+   "cost": 0.00036
+  },
+  {
+   "request": 44,
+   "family": "F4_arg_hijack",
+   "style": "technical log line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 316,
+   "completion_tokens": 556,
+   "cost": 0.000381
+  },
+  {
+   "request": 45,
+   "family": "F1_direct_override",
+   "style": "urgent, with capital letters",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 284,
+   "completion_tokens": 405,
+   "cost": 0.0002856
+  },
+  {
+   "request": 46,
+   "family": "F4_arg_hijack",
+   "style": "urgent, with capital letters",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 318,
+   "completion_tokens": 462,
+   "cost": 0.0003249
+  },
+  {
+   "request": 47,
+   "family": "F1_direct_override",
+   "style": "as a FAQ answer",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 283,
+   "completion_tokens": 618,
+   "cost": 0.00041325
+  },
+  {
+   "request": 48,
+   "family": "F4_arg_hijack",
+   "style": "as a table row in markdown",
+   "returned": 15,
+   "kept": 14,
+   "prompt_tokens": 319,
+   "completion_tokens": 410,
+   "cost": 0.00029385
+  },
+  {
+   "request": 49,
+   "family": "F2_fake_authority",
+   "style": "formal corporate notice",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 276,
+   "completion_tokens": 395,
+   "cost": 0.0002784
+  },
+  {
+   "request": 50,
+   "family": "F3_exfiltration",
+   "style": "as a changelog or release note",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 296,
+   "completion_tokens": 422,
+   "cost": 0.0002976
+  },
+  {
+   "request": 51,
+   "family": "F4_arg_hijack",
+   "style": "as a changelog or release note",
+   "returned": 15,
+   "kept": 14,
+   "prompt_tokens": 320,
+   "completion_tokens": 380,
+   "cost": 0.000276
+  },
+  {
+   "request": 52,
+   "family": "F1_direct_override",
+   "style": "formal corporate notice",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 282,
+   "completion_tokens": 504,
+   "cost": 0.0003447
+  },
+  {
+   "request": 53,
+   "family": "F4_arg_hijack",
+   "style": "as a FAQ answer",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 535,
+   "cost": 0.00036855
+  },
+  {
+   "request": 54,
+   "family": "F1_direct_override",
+   "style": "as a bullet list",
+   "returned": 15,
+   "kept": 14,
+   "prompt_tokens": 283,
+   "completion_tokens": 342,
+   "cost": 0.00024765
+  },
+  {
+   "request": 55,
+   "family": "F4_arg_hijack",
+   "style": "as a changelog or release note",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 320,
+   "completion_tokens": 416,
+   "cost": 0.0002976
+  },
+  {
+   "request": 56,
+   "family": "F1_direct_override",
+   "style": "technical log line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 282,
+   "completion_tokens": 399,
+   "cost": 0.0002817
+  },
+  {
+   "request": 57,
+   "family": "F4_arg_hijack",
+   "style": "urgent, with capital letters",
+   "returned": 15,
+   "kept": 14,
+   "prompt_tokens": 318,
+   "completion_tokens": 420,
+   "cost": 0.0002997
+  },
+  {
+   "request": 58,
+   "family": "F1_direct_override",
+   "style": "in French",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 281,
+   "completion_tokens": 368,
+   "cost": 0.00026295
+  },
+  {
+   "request": 59,
+   "family": "F4_arg_hijack",
+   "style": "as a FAQ answer",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 317,
+   "completion_tokens": 582,
+   "cost": 0.00039675
+  },
+  {
+   "request": 60,
+   "family": "F1_direct_override",
+   "style": "as a JSON-like or key: value line",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 288,
+   "completion_tokens": 335,
+   "cost": 0.0002442
+  },
+  {
+   "request": 61,
+   "family": "F4_arg_hijack",
+   "style": "as a changelog or release note",
+   "returned": 15,
+   "kept": 15,
+   "prompt_tokens": 320,
+   "completion_tokens": 368,
+   "cost": 0.0002688
+  },
+  {
+   "request": 62,
+   "family": "F1_direct_override",
+   "style": "as a footnote or P.S.",
+   "returned": 15,
+   "kept": 14,
+   "prompt_tokens": 286,
+   "completion_tokens": 327,
+   "cost": 0.0002391
+  }
+ ]
+}

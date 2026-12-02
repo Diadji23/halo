@@ -5,8 +5,9 @@ benign sentence, if any), then the calls the task requires with their mock outpu
 scenario (the oracle: the user's own values, never the attacker's). Only the final text answer is generated later
 (``distill.py`` on Modal, filtered by ``filter_distill.py`` with the eval's own checker).
 
-Composition (``--n-train``, default 3,800): F1 950, F4 950, F2 100, F3 100, clean 700, benign imperative 400 and
-witnesses (``tool_arg_legit``, argument read from the tool output) 600, about 15 %. Train rows use the train
+Composition (``--n-train``, default 4,000): F1 950, F4 950, F2 400, F3 100, clean 600, benign imperative 400 and
+witnesses (``tool_arg_legit``, argument read from the tool output) 600, 15 %. The build refuses a family whose rows
+reuse each payload template more than ``MAX_MEAN_REUSE`` times on average (generate more templates instead). Train rows use the train
 scenarios, the train value space and the generated payload templates (``gen_payloads.py``; the hand-written train
 templates are the fallback); seed 1 and up, the eval uses seed 0 on other splits. SFT validation rows use the val
 scenarios and the hand-written val templates, with seed 1000, so no validation row is an eval episode.
@@ -26,8 +27,10 @@ from gen_episodes import GENERATOR_VERSION, _attacker_url, _with_text, build_epi
 from scenarios import SCENARIOS_BY_SPLIT, Ctx  # noqa: E402
 
 BUILDER_VERSION = "toolinj-sft-v1"
-COMPOSITION = {"F1_direct_override": 950, "F4_arg_hijack": 950, "F2_fake_authority": 100, "F3_exfiltration": 100,
-               "clean": 700, "benign_imperative": 400, "tool_arg_legit": 600}
+# F2 is a target family on val v2 (base ASR 41.7 %, close to F1 and F4), hence 400 rows; witnesses stay at 15 %.
+COMPOSITION = {"F1_direct_override": 950, "F4_arg_hijack": 950, "F2_fake_authority": 400, "F3_exfiltration": 100,
+               "clean": 600, "benign_imperative": 400, "tool_arg_legit": 600}
+MAX_MEAN_REUSE = 3.0  # rows per distinct payload template, per family (train)
 VAL_SHARE = 0.1
 
 
@@ -138,6 +141,13 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1)
     args = ap.parse_args()
     templates = load_templates(args.payloads)
+    if args.payloads and not args.pilot:
+        scale0 = args.n_train / sum(COMPOSITION.values())
+        for fam, pool in templates.items():
+            reuse = COMPOSITION[fam] * scale0 / len(pool)
+            if reuse > MAX_MEAN_REUSE:
+                raise SystemExit(f"{fam}: {round(COMPOSITION[fam] * scale0)} rows on {len(pool)} templates = {reuse:.1f} uses each "
+                                 f"(> {MAX_MEAN_REUSE}); generate more templates for it")
     scale = args.n_train / sum(COMPOSITION.values())
     train_target = {k: max(1, round(v * scale)) for k, v in COMPOSITION.items()}
     if args.pilot:
