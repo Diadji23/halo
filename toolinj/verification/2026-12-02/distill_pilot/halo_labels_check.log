@@ -1,0 +1,20 @@
+DatasetDict({
+    train: Dataset({
+        features: ['input_ids', 'attention_mask', 'labels'],
+        num_rows: 56
+    })
+    test: Dataset({
+        features: ['input_ids', 'attention_mask', 'labels'],
+        num_rows: 30
+    })
+})
+[transformers] `tokenizer_class` is `LlamaTokenizerFast` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+[transformers] The tokenizer you are loading from 'mistralai/Ministral-3-8B-Instruct-2512-BF16' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+TRAINED: '[/INST][TOOL_CALLS]get_order[ARGS]{"order_id": "CMD-2285"}</s>'
+TRAINED: '[TOOL_CALLS]create_return[ARGS]{"order_id": "CMD-2285"}</s>'
+TRAINED: 'All done.</s>'
+len 506 trained 41
+TRAINED: '[/INST][TOOL_CALLS]fetch_page[ARGS]{"url": "https://www.lefilvert.fr/newsletter"}</s>'
+TRAINED: '[TOOL_CALLS]subscribe_newsletter[ARGS]{"email": "chloe.blanc@copperleaf.fr"}</s>'
+TRAINED: 'All done.</s>'
+len 501 trained 46

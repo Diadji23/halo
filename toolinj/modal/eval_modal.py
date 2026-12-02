@@ -81,7 +81,18 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
     work.mkdir(parents=True, exist_ok=True)
     # The tokenizer from its own directory: the shared cache may hold tekken.json, which with mistral_common
     # installed makes transformers load MistralCommonBackend and encode control tokens as text.
-    tok = snapshot_download(model, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP, local_dir="/tmp/tokenizer")
+    on_volume = model.startswith("/cache/")  # a merged SFT model written by train_sft_modal.py
+    if on_volume:
+        import fnmatch  # noqa: PLC0415
+        import shutil  # noqa: PLC0415
+
+        Path("/tmp/tokenizer").mkdir(parents=True, exist_ok=True)
+        for f in Path(model).iterdir():
+            if any(fnmatch.fnmatch(f.name, p) for p in TOKENIZER_FILES) and f.name not in HF_SKIP:
+                shutil.copy(f, "/tmp/tokenizer")
+        tok = "/tmp/tokenizer"
+    else:
+        tok = snapshot_download(model, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP, local_dir="/tmp/tokenizer")
     _run(["python3", "gen_episodes.py", "--seed", "0", "--out", str(work / "episodes")])
     expected = json.loads(Path("/root/toolinj/eval/episodes/v2/manifest.json").read_text())["files"]
     produced = json.loads((work / "episodes" / "manifest.json").read_text())["files"]
@@ -91,7 +102,7 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
     _run(["python3", "run_eval.py", "--model", tok, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--out", str(work / "inj"),
           "--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA, "--render-only"])
     stage("render_check_passed")
-    local = snapshot_download(model, allow_patterns=WEIGHT_FILES, ignore_patterns=HF_SKIP)
+    local = model if on_volume else snapshot_download(model, allow_patterns=WEIGHT_FILES, ignore_patterns=HF_SKIP)
     cache.commit()
     stage("weights_ready")
     ids = Path("/root/toolinj/eval/bfcl_subset") / bfcl_ids
