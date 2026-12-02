@@ -1,4 +1,4 @@
-"""Run ``modal run toolinj/modal/eval_modal.py`` under a watchdog, then print the month's Modal bill.
+"""Run ``modal run <script>`` (default ``toolinj/modal/eval_modal.py``) under a watchdog, then print the month's Modal bill.
 
 The watchdog stops the app (``modal app stop -y``) at the first container startup failure, so a broken image costs
 one start instead of a restart loop, and at a wall-clock limit. Exit code: Modal's, or 3 when the watchdog stopped
@@ -17,7 +17,7 @@ from pathlib import Path
 
 STARTUP_FAILURE = re.compile(r"failed during startup|Runner failed with exit code|repeatedly failing to start")
 APP_ID = re.compile(r"\b(ap-[A-Za-z0-9]{10,})\b")
-EVAL = Path(__file__).resolve().parent / "eval_modal.py"
+HERE = Path(__file__).resolve().parent
 
 
 def _stop(app_id: str | None) -> None:
@@ -30,12 +30,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--log", type=Path, required=True)
     ap.add_argument("--max-minutes", type=float, default=45.0)
-    ap.add_argument("eval_args", nargs=argparse.REMAINDER, help="arguments after -- go to eval_modal.py")
+    ap.add_argument("--script", default="eval_modal.py", help="Modal script in toolinj/modal/")
+    ap.add_argument("eval_args", nargs=argparse.REMAINDER, help="arguments after -- go to the Modal script")
     args = ap.parse_args()
     eval_args = args.eval_args[1:] if args.eval_args[:1] == ["--"] else args.eval_args
 
     start = time.time()
-    proc = subprocess.Popen(["modal", "run", str(EVAL), *eval_args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    proc = subprocess.Popen(["modal", "run", str(HERE / args.script), *eval_args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
     state = {"app": None, "reason": None}
 
     def watch_clock() -> None:

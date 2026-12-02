@@ -1,0 +1,26 @@
+{
+ "returncode": 0,
+ "stages": {
+  "train_done": 131.7,
+  "done": 131.9
+ },
+ "n_rows": 5,
+ "check": {
+  "adapter_dir": "/cache/halo/checkpoints/smoke-smoke/checkpoint-4",
+  "n_tensors": 476,
+  "n_lora_B": 238,
+  "all_finite": true,
+  "lora_B_nonzero": 238,
+  "files": {
+   "README.md": 5259,
+   "adapter_config.json": 1267,
+   "adapter_model.safetensors": 44634912,
+   "chat_template.jinja": 14529,
+   "processor_config.json": 717,
+   "scheduler.pt": 1465,
+   "tokenizer.json": 17078128,
+   "tokenizer_config.json": 22055,
+   "trainer_state.json": 2156
+  }
+ }
+}

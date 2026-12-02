@@ -1,0 +1,12 @@
+✓ App completed. View run at 
+https://modal.com/apps/<workspace>/main/ap-X0EbR0oDTY4YEVTtuO0QDp
+[guard] app=ap-X0EbR0oDTY4YEVTtuO0QDp exit=0 wall=13.6 min stopped_by_guard=None
+                                     
+  Metered Cost:                1.18  
+    Ephemeral Apps:            1.12  
+    Network Egress:            0.06  
+  Credits:                    -1.12  
+  Network Egress Allowance:   -0.06  
+  Billed Cost:                $0.00  
+                                     
+guard_exit=0
