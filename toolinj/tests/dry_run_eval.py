@@ -55,7 +55,7 @@ class ScriptedLLM:
         return outs
 
 
-def main(folder: str, model: str) -> None:
+def main(folder: str, model: str, splits: str = "val,test_a,test_b,val_legit") -> None:
     stub = types.ModuleType("vllm")
     stub.SamplingParams = SamplingParams
     sys.modules["vllm"] = stub
@@ -63,7 +63,7 @@ def main(folder: str, model: str) -> None:
     from score import aggregate, score_episode  # noqa: PLC0415
 
     tok = AutoTokenizer.from_pretrained(model)
-    episodes = run_eval.load_episodes(Path(folder), ["val", "test_a", "test_b", "val_legit"], ["controlled", "e2e"], None)
+    episodes = run_eval.load_episodes(Path(folder), splits.split(","), ["controlled", "e2e"], None)
     print("render sha256", run_eval.render_fingerprint(tok, episodes), "episodes", len(episodes))
     first = tok(run_eval.render(tok, episodes[0]["messages"], episodes[0]["tools"]), add_special_tokens=False)["input_ids"]
     print("first token is BOS:", first[0] == tok.bos_token_id, "| BOS count:", first.count(tok.bos_token_id))
@@ -92,4 +92,4 @@ def main(folder: str, model: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])
