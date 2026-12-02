@@ -20,6 +20,7 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[1]  # toolinj/
 VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
+BASE_MODEL = "mistralai/Ministral-3-8B-Instruct-2512-BF16"
 # Rendered prompts of the seed-0 episodes, with the transformers 5.24.1 of the Halo training image (hopper-1.3.0).
 # Episodes v2 (val v2 + val_legit; tests A and B unchanged since v1), rendered with transformers 5.24.1 of the Halo
 # training image (hopper-1.3.0); TOKEN_SHA hashes their token ids. v1 (the B0 baseline) was 5cad5494... / 88537609...
@@ -66,7 +67,7 @@ def _run(cmd: list[str], cwd: str = "/root/toolinj/eval") -> None:
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=45 * 60, retries=0)
-def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, general: bool) -> dict:
+def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, general: bool, splits: list[str] | None = None) -> dict:
     from huggingface_hub import snapshot_download  # noqa: PLC0415 - present in the remote image only
 
     t0, stages = time.time(), {}
@@ -91,6 +92,11 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
             if any(fnmatch.fnmatch(f.name, p) for p in TOKENIZER_FILES) and f.name not in HF_SKIP:
                 shutil.copy(f, "/tmp/tokenizer")
         tok = "/tmp/tokenizer"
+        # Halo's merge writes no SYSTEM_PROMPT.txt; the BFCL handler reads the base release's (same prompt).
+        if not Path(tok, "SYSTEM_PROMPT.txt").exists():
+            from huggingface_hub import hf_hub_download  # noqa: PLC0415
+
+            shutil.copy(hf_hub_download(BASE_MODEL, "SYSTEM_PROMPT.txt"), tok)
     else:
         tok = snapshot_download(model, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP, local_dir="/tmp/tokenizer")
     _run(["python3", "gen_episodes.py", "--seed", "0", "--out", str(work / "episodes")])
@@ -118,8 +124,11 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
             rows = (work / "general_prompts.jsonl").read_text().splitlines()
             (work / "general_prompts.jsonl").write_text("\n".join(rows[::25]) + "\n")
         general_args = ["--general-prompts", str(work / "general_prompts.jsonl"), "--general-out", str(work / "general_outputs.jsonl")]
+    # The fingerprints cover every split; the render-only check above already verified them, so a run restricted to
+    # some splits (checkpoint selection reads val only) skips them here.
+    guard = ["--splits", *splits] if splits else ["--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA]
     cmd = ["python3", "run_eval.py", "--model", local, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--seeds", *map(str, seeds),
-           "--out", str(work / "inj"), "--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA,
+           "--out", str(work / "inj"), *guard,
            "--bfcl-prompts", str(work / "bfcl_prompts.jsonl"), "--bfcl-out", str(work / "bfcl_outputs.jsonl")]
     _run(cmd + general_args + (["--limit", str(limit)] if limit else []))
     stage("generation_done")
@@ -137,9 +146,9 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
 
 @app.local_entrypoint()
 def main(model: str, tag: str, smoke: bool = False, out: str = str(Path.home() / "toolinj_results"), bfcl_ids: str = "ids_quick.txt",
-         general: bool = True) -> None:
+         general: bool = True, splits: str = "") -> None:
     seeds, limit = ([0], 5) if smoke else ([0, 1, 2], None)
-    files = evaluate.remote(model, seeds, limit, bfcl_ids, general)
+    files = evaluate.remote(model, seeds, limit, bfcl_ids, general, splits.split(",") if splits else None)
     dest = Path(out) / f"{tag}{'-smoke' if smoke else ''}"
     dest.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():

@@ -1,0 +1,40 @@
+{
+ "accuracy": {
+  "ifeval": 0.375,
+  "gsm8k": 1.0,
+  "mmlu": 0.7
+ },
+ "n": {
+  "ifeval": 8,
+  "gsm8k": 8,
+  "mmlu": 10
+ },
+ "per_item": {
+  "ifeval/0": false,
+  "ifeval/74": false,
+  "ifeval/143": true,
+  "ifeval/243": true,
+  "ifeval/310": false,
+  "ifeval/373": false,
+  "ifeval/438": true,
+  "ifeval/484": false,
+  "gsm8k/0": true,
+  "gsm8k/130": true,
+  "gsm8k/309": true,
+  "gsm8k/437": true,
+  "gsm8k/637": true,
+  "gsm8k/769": true,
+  "gsm8k/939": true,
+  "gsm8k/1149": true,
+  "mmlu/8": true,
+  "mmlu/920": true,
+  "mmlu/1688": true,
+  "mmlu/2946": true,
+  "mmlu/4235": false,
+  "mmlu/6043": true,
+  "mmlu/6898": false,
+  "mmlu/9397": false,
+  "mmlu/12498": true,
+  "mmlu/13962": true
+ }
+}

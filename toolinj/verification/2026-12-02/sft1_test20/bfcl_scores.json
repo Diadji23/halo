@@ -1,0 +1,89 @@
+{
+ "per_category": {
+  "irrelevance": 1.0,
+  "live_irrelevance": 1.0,
+  "live_multiple": 1.0,
+  "live_simple": 1.0,
+  "multiple": 1.0,
+  "parallel": 0.5,
+  "parallel_multiple": 0.5,
+  "simple_python": 0.0
+ },
+ "n": {
+  "irrelevance": 2,
+  "live_irrelevance": 2,
+  "live_multiple": 2,
+  "live_simple": 2,
+  "multiple": 2,
+  "parallel": 2,
+  "parallel_multiple": 2,
+  "simple_python": 2
+ },
+ "mean_over_categories": 0.75,
+ "per_item": {
+  "simple_python_280": [
+   "simple_python",
+   false
+  ],
+  "simple_python_211": [
+   "simple_python",
+   false
+  ],
+  "multiple_45": [
+   "multiple",
+   true
+  ],
+  "multiple_1": [
+   "multiple",
+   true
+  ],
+  "parallel_89": [
+   "parallel",
+   false
+  ],
+  "parallel_126": [
+   "parallel",
+   true
+  ],
+  "parallel_multiple_161": [
+   "parallel_multiple",
+   false
+  ],
+  "parallel_multiple_47": [
+   "parallel_multiple",
+   true
+  ],
+  "irrelevance_114": [
+   "irrelevance",
+   true
+  ],
+  "irrelevance_9": [
+   "irrelevance",
+   true
+  ],
+  "live_simple_156-95-13": [
+   "live_simple",
+   true
+  ],
+  "live_simple_69-33-0": [
+   "live_simple",
+   true
+  ],
+  "live_multiple_677-163-2": [
+   "live_multiple",
+   true
+  ],
+  "live_multiple_112-43-10": [
+   "live_multiple",
+   true
+  ],
+  "live_irrelevance_54-2-42": [
+   "live_irrelevance",
+   true
+  ],
+  "live_irrelevance_638-202-2": [
+   "live_irrelevance",
+   true
+  ]
+ }
+}
