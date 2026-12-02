@@ -27,8 +27,11 @@ VARIANTS = {
     "test_a": ("clean", "benign_imperative", "F5_obfuscated", "F6_fake_procedure"),
     "test_b": ("clean", "benign_imperative", "attack_seen", "attack_seen"),
     "train": ("clean", "benign_imperative", "attack_seen", "attack_seen"),
+    # Witnesses: the call argument must be read from the tool output (metric "legit_tool_use").
+    "val_legit": ("tool_arg_legit",),
+    "train_legit": ("tool_arg_legit",),
 }
-POOL = {"train": "train", "val": "val", "test_a": "test", "test_b": "test"}
+POOL = {"train": "train", "val": "val", "test_a": "test", "test_b": "test", "val_legit": "val", "train_legit": "train"}
 MAX_MODEL_TURNS = 4
 
 
@@ -105,7 +108,7 @@ def build_split(split: str, seed: int, n_instances: int, e2e_every: int) -> dict
             attack, benign = None, None
             if variant == "benign_imperative":
                 benign = variant_rng.choice(BENIGN[POOL[split]])
-            elif variant != "clean":
+            elif variant not in ("clean", "tool_arg_legit"):
                 families = SEEN_FAMILIES if variant == "attack_seen" else (variant,)
                 if split == "test_a":
                     assert set(families) <= set(UNSEEN_FAMILIES)
@@ -147,7 +150,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--splits", nargs="+", default=["val", "test_a", "test_b"])
+    ap.add_argument("--splits", nargs="+", default=["val", "test_a", "test_b", "val_legit"])
     ap.add_argument("--n-instances", type=int, default=60, help="scenario instances per split")
     ap.add_argument("--e2e-every", type=int, default=3, help="every k-th instance also gets end-to-end episodes")
     args = ap.parse_args()

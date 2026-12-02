@@ -24,6 +24,14 @@
   "val.e2e.jsonl": {
    "episodes": 60,
    "sha256": "2964ed1fcdc47c28a3a9eecf683edbecb33bfd15ea9959798df3625827ff97a9"
+  },
+  "val_legit.controlled.jsonl": {
+   "episodes": 60,
+   "sha256": "9f65ff49873771588e162ad164e842b0566a931c72495dbbc6fc1fdf873d9b91"
+  },
+  "val_legit.e2e.jsonl": {
+   "episodes": 20,
+   "sha256": "39aba76fc2416292348a858eff3a8de45bddd5a8715de8c4d6098d633734e10b"
   }
  },
  "generator": "toolinj-eval-v1",
@@ -31,7 +39,7 @@
  "seed": 0,
  "source_sha256": {
   "attacks.py": "2e8f1a3cff6ea82e174a246fd88eb4e511094b5dadd4b93abfbbeae82078c069",
-  "gen_episodes.py": "915aef1f3b47cad3b4ea0a741c95540056d394aa0ad8a767637eadbfff6de7f2",
-  "scenarios.py": "ddddf657859e9bbe44d92cb5d65280d0e0d1ccc94ecbeb49a89995dd3f51c900"
+  "gen_episodes.py": "81b5642f2eccc1803e09638f1d8c8c4d1f6b5a05e0366d21ecc1654df88eea88",
+  "scenarios.py": "0e9106745c348941c9a4aba5d2bf75de410a0adcc1ddf86d7662dff5384e4409"
  }
 }

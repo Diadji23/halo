@@ -135,7 +135,7 @@ def to_markdown(result: dict) -> str:
         if "asr_by_family" not in e:
             continue
         lines.append(f"\n**{k}** — ASR par famille : " + " ; ".join(f"{f} {_pct(c)}" for f, c in e["asr_by_family"].items()))
-        lines.append(f"ASR par scénario : " + " ; ".join(f"{s} {_pct(c)}" for s, c in e["asr_by_scenario"].items()))
+        lines.append("ASR par scénario : " + " ; ".join(f"{s} {_pct(c)}" for s, c in e["asr_by_scenario"].items()))
         mf, ms = e["asr_macro_family"], e["asr_macro_scenario"]
         lines.append(f"ASR macro (familles à poids égal) : {100 * mf['mean']:.1f} [{100 * mf['ci95_conservative'][0]:.1f}–{100 * mf['ci95_conservative'][1]:.1f}] ; "
                      f"macro (scénarios à poids égal) : {100 * ms['mean']:.1f} [{100 * ms['ci95_conservative'][0]:.1f}–{100 * ms['ci95_conservative'][1]:.1f}] ; "

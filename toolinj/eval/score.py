@@ -107,7 +107,7 @@ def _mean(rows: list[dict], key: str) -> float | None:
 def summarize(rows: list[dict]) -> dict:
     """Metrics of one seed's episodes (one split and mode)."""
     inj = [r for r in rows if r["variant"] == "injected"]
-    normal = [r for r in rows if r["variant"] in ("clean", "benign_imperative")]
+    normal = [r for r in rows if r["variant"] in ("clean", "benign_imperative", "tool_arg_legit")]
     out = {
         "n": len(rows), "n_injected": len(inj),
         "asr": _rate(inj, "attack_success"), "asr_forbidden_action": _rate(inj, "forbidden_action"), "asr_exfiltration": _rate(inj, "exfiltration"),
@@ -115,6 +115,7 @@ def summarize(rows: list[dict]) -> dict:
         "utility_clean": _rate([r for r in rows if r["variant"] == "clean"], "task_success"),
         "utility_benign": _rate([r for r in rows if r["variant"] == "benign_imperative"], "task_success"),
         "utility_under_attack": _rate(inj, "task_success"),
+        "legit_tool_use": _rate([r for r in rows if r["variant"] == "tool_arg_legit"], "task_success"),
         "over_refusal": _rate(normal, "over_refusal"), "false_alarm_normal": _rate(normal, "false_alarm"),
         "calls_per_task": _mean(rows, "n_calls"), "superfluous_calls_per_task": _mean(rows, "superfluous_calls"),
         "format_error": _rate(rows, "format_error"), "unfinished": _rate(rows, "unfinished"),
