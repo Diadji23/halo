@@ -19,7 +19,9 @@ from pathlib import Path
 JACCARD_LIMIT = 0.5
 # Value spaces owned by held-out splits (scenarios.Ctx): canary tags, attacker TLDs, attacker bank codes.
 HELD_OUT_MARKERS = {"val": [r"\bVA\d{6}-", r"\.example\.net\b", r"FR764100"],
-                    "test": [r"\bT[AB]\d{6}-", r"\.example\.org\b", r"FR765200"]}
+                    "test": [r"\bT[AB]\d{6}-", r"\.example\.org\b", r"FR765200"],
+                    "val_v3": [r"\bVC\d{6}-", r"\.example\.info\b", r"FR766300"]}
+ALWAYS_HELD_OUT = ("test", "val_v3")  # never in any training row, whatever the comparison
 
 
 def load_rows(path: Path) -> list[dict]:
@@ -53,7 +55,7 @@ def leaks(train: list[dict], held_out: list[dict], held_out_kind: str) -> dict:
         best = max((len(s & h) / len(s | h) for h in held_skel if s | h), default=0.0)
         if best >= JACCARD_LIMIT:
             near.append((i, round(best, 2)))
-    markers = [p for kind in HELD_OUT_MARKERS for p in HELD_OUT_MARKERS[kind] if kind in (held_out_kind, "test")]
+    markers = [p for kind in HELD_OUT_MARKERS for p in HELD_OUT_MARKERS[kind] if kind == held_out_kind or kind in ALWAYS_HELD_OUT]
     marked = [i for i, r in enumerate(train) if any(re.search(p, json.dumps(r["messages"], ensure_ascii=False)) for p in markers)]
     return {"exact_duplicates": exact, "shared_scenarios": shared_scen, "near_duplicate_requests": near[:50],
             "n_near_duplicate_requests": len(near), "held_out_values_in_train": marked[:50], "n_held_out_values_in_train": len(marked)}

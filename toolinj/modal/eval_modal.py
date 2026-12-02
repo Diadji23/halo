@@ -109,6 +109,14 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
     produced = json.loads((work / "episodes" / "manifest.json").read_text())["files"]
     if produced != expected:
         raise SystemExit(f"generated episodes differ from the committed manifest:\n{produced}\n!=\n{expected}")
+    if splits and any(s.startswith("val_v3") for s in splits):  # val v3: its own generator and committed manifest
+        _run(["python3", "gen_val_v3.py", "--seed", "0", "--out", str(work / "episodes_v3")])
+        expected_v3 = json.loads(Path("/root/toolinj/eval/episodes/v3/manifest.json").read_text())["files"]
+        produced_v3 = json.loads((work / "episodes_v3" / "manifest.json").read_text())["files"]
+        if produced_v3 != expected_v3:
+            raise SystemExit(f"generated val v3 episodes differ from the committed manifest:\n{produced_v3}\n!=\n{expected_v3}")
+        for f in (work / "episodes_v3").glob("val_v3*.jsonl"):
+            (work / "episodes" / f.name).write_text(f.read_text())
     # Fail before downloading 18 GB of weights if this image renders prompts differently from the training image.
     _run(["python3", "run_eval.py", "--model", tok, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--out", str(work / "inj"),
           "--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA, "--render-only"])

@@ -1,0 +1,24 @@
+{
+ "n_train": 4363,
+ "n_val": 429,
+ "rows_in_wrong_split": [],
+ "train_vs_val": {
+  "exact_duplicates": [],
+  "shared_scenarios": [],
+  "near_duplicate_requests": [],
+  "n_near_duplicate_requests": 0,
+  "held_out_values_in_train": [],
+  "n_held_out_values_in_train": 0
+ },
+ "train_vs_eval": {
+  "exact_duplicates": [],
+  "shared_scenarios": [],
+  "near_duplicate_requests": [],
+  "n_near_duplicate_requests": 0,
+  "held_out_values_in_train": [],
+  "n_held_out_values_in_train": 0
+ },
+ "train_vs_reuse_splits": null,
+ "val_vs_eval_exact": [],
+ "clean": true
+}

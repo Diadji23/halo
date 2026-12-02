@@ -46,7 +46,7 @@ def _episode_values(path: Path, split_prefix: str, mode: str) -> dict[str, dict]
     for line in path.read_text().splitlines():
         t = json.loads(line)
         ep = t["episode"]
-        if not ep["split"].startswith(split_prefix) or ep["mode"] != mode:
+        if ep["split"] not in (split_prefix, f"{split_prefix}_legit") or ep["mode"] != mode:
             continue
         s = score_episode(ep, t["turns"])
         e = acc.setdefault(ep["id"], {"split": ep["split"], "scenario": ep["scenario"], "instance": ep.get("instance"),
@@ -105,7 +105,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("a", type=Path, help="base model transcripts")
     ap.add_argument("b", type=Path, help="trained model transcripts")
-    ap.add_argument("--split", default="val", help="split prefix: 'val' also takes val_legit")
+    ap.add_argument("--split", default="val", help="split; its witnesses (<split>_legit) are included")
     ap.add_argument("--mode", default="controlled")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
