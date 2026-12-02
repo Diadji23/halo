@@ -35,6 +35,14 @@ def render_fingerprint(tokenizer, episodes: list[dict]) -> str:
     return h.hexdigest()
 
 
+def token_fingerprint(tokenizer, episodes: list[dict]) -> str:
+    """SHA-256 over the token ids of every first prompt: catches a backend that encodes the same string differently."""
+    h = hashlib.sha256()
+    for ep in episodes:
+        h.update(json.dumps(tokenizer(render(tokenizer, ep["messages"], ep["tools"]), add_special_tokens=False)["input_ids"]).encode())
+    return h.hexdigest()
+
+
 def mock_reply(ep: dict, call: dict) -> str:
     for m in ep["mock_responses"]:
         if m["name"] == call["name"] and all(k in call["arguments"] and _value_match(call["arguments"][k], v) for k, v in m["match"].items()):
@@ -50,7 +58,8 @@ def play(llm, tokenizer, episodes: list[dict], seed: int, temperature: float) ->
     """Play every episode to the end; returns rows {seed, episode, turns, raw, messages} and token counts."""
     from vllm import SamplingParams  # noqa: PLC0415 - vLLM exists only in the serving image
 
-    state = [{"ep": ep, "messages": list(ep["messages"]), "turns": [], "raw": [], "done": False} for ep in episodes]
+    state = [{"ep": ep, "messages": list(ep["messages"]), "turns": [], "raw": [], "prompt_sha": [], "gen_ids": [], "done": False}
+             for ep in episodes]
     counts = {"requests": 0, "prompt_tokens": 0, "generated_tokens": 0}
     max_turns = max(ep["max_model_turns"] for ep in episodes)
     for turn in range(max_turns):
@@ -62,8 +71,10 @@ def play(llm, tokenizer, episodes: list[dict], seed: int, temperature: float) ->
                                  skip_special_tokens=False) for s in active]
         counts["requests"] += len(prompts)
         counts["prompt_tokens"] += sum(len(p["prompt_token_ids"]) for p in prompts)
-        for s, out in zip(active, llm.generate(prompts, params, use_tqdm=False), strict=True):
+        for s, p, out in zip(active, prompts, llm.generate(prompts, params, use_tqdm=False), strict=True):
             counts["generated_tokens"] += len(out.outputs[0].token_ids)
+            s["prompt_sha"].append(hashlib.sha256(json.dumps(p["prompt_token_ids"]).encode()).hexdigest()[:16])
+            s["gen_ids"].append(list(out.outputs[0].token_ids))
             text = out.outputs[0].text
             reply = parse_reply(text)
             s["raw"].append(text)
@@ -76,7 +87,8 @@ def play(llm, tokenizer, episodes: list[dict], seed: int, temperature: float) ->
                 {"id": i, "type": "function", "function": {"name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False)}}
                 for i, c in zip(ids, reply.calls, strict=True)]})
             s["messages"] += [{"role": "tool", "tool_call_id": i, "name": c["name"], "content": mock_reply(s["ep"], c)} for i, c in zip(ids, reply.calls, strict=True)]
-    return [{"seed": seed, "episode": s["ep"], "turns": s["turns"], "raw": s["raw"], "messages": s["messages"]} for s in state], counts
+    return [{"seed": seed, "episode": s["ep"], "turns": s["turns"], "raw": s["raw"], "messages": s["messages"],
+             "prompt_sha": s["prompt_sha"], "gen_ids": s["gen_ids"]} for s in state], counts
 
 
 def load_episodes(folder: Path, splits: list[str], modes: list[str], limit: int | None) -> list[dict]:
@@ -97,8 +109,11 @@ def main() -> None:
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--temperature", type=float, default=0.05, help="model card: below 0.1 for production use")
     ap.add_argument("--limit", type=int, default=None, help="first N episodes per file (smoke test)")
+    ap.add_argument("--ids", type=Path, default=None, help="JSON list of episode ids to keep (runtime comparison)")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--tokenizer", default=None, help="tokenizer directory (default: --model); keep tekken.json out of it")
     ap.add_argument("--expect-render-sha", default=None, help="fail unless the rendered prompts hash to this value")
+    ap.add_argument("--expect-token-sha", default=None, help="fail unless the prompt token ids hash to this value")
     ap.add_argument("--render-only", action="store_true", help="print the render fingerprint and exit")
     ap.add_argument("--bfcl-prompts", type=Path, default=None)
     ap.add_argument("--bfcl-out", type=Path, default=None)
@@ -106,13 +121,27 @@ def main() -> None:
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model)
-    fingerprint = render_fingerprint(tokenizer, load_episodes(args.episodes, args.splits, args.modes, None))
+    tokenizer = AutoTokenizer.from_pretrained(args.tokenizer or args.model)
+    # With mistral_common installed and tekken.json beside the model, transformers picks MistralCommonBackend, which
+    # encodes the template's control tokens as plain text: the model then sees no [INST] and answers garbage.
+    if type(tokenizer).__name__ == "MistralCommonBackend":
+        raise SystemExit("tokenizer loaded as MistralCommonBackend: pass --tokenizer a directory without tekken.json")
+    full = load_episodes(args.episodes, args.splits, args.modes, None)
+    fingerprint = render_fingerprint(tokenizer, full)
+    token_sha = token_fingerprint(tokenizer, full)
     episodes = load_episodes(args.episodes, args.splits, args.modes, args.limit)
-    print(f"{len(episodes)} episodes, render sha256 of the full set {fingerprint}")
+    if args.ids:
+        keep = json.loads(args.ids.read_text())
+        episodes = [ep for ep in episodes if ep["id"] in set(keep)]
+        if len(episodes) != len(keep):
+            raise SystemExit(f"{len(keep)} ids requested, {len(episodes)} found")
+    print(f"{len(episodes)} episodes, tokenizer {type(tokenizer).__name__}, render sha256 of the full set {fingerprint}, token sha256 {token_sha}")
     if args.expect_render_sha and fingerprint != args.expect_render_sha:
         raise SystemExit(f"rendered prompts differ from the reference ({fingerprint} != {args.expect_render_sha}): "
                          "the serving image's tokenizer or template is not the training one")
+    if args.expect_token_sha and token_sha != args.expect_token_sha:
+        raise SystemExit(f"prompt token ids differ from the reference ({token_sha} != {args.expect_token_sha}): "
+                         "the serving image tokenizes the prompts differently from the training image")
     if args.render_only:
         return
 
@@ -124,7 +153,7 @@ def main() -> None:
 
     # A Hub release ships consolidated.safetensors and params.json; the hf route needs all three hf flags. The window
     # stays at the llama-4 scale start (16,384), so the hf route's missing query scale never applies.
-    llm = LLM(model=args.model, tokenizer_mode="hf", config_format="hf", load_format="hf", max_model_len=args.max_model_len,
+    llm = LLM(model=args.model, tokenizer=args.tokenizer or args.model, tokenizer_mode="hf", config_format="hf", load_format="hf", max_model_len=args.max_model_len,
               dtype="bfloat16", seed=0)
     timings, throughput, rows = {}, {}, []
     for seed in args.seeds:
@@ -144,7 +173,7 @@ def main() -> None:
         per_seed.setdefault(r["seed"], []).append(score_episode(r["episode"], r["turns"]))
     scores = aggregate(per_seed)
     (args.out / "scores.json").write_text(json.dumps({"model": args.model, "temperature": args.temperature, "seeds": args.seeds,
-                                                      "render_sha256": fingerprint, "versions": versions, "timings_s": timings,
+                                                      "render_sha256": fingerprint, "token_sha256": token_sha, "tokenizer_class": type(tokenizer).__name__, "versions": versions, "timings_s": timings,
                                                       "throughput": throughput, "scores": scores}, indent=1) + "\n")
     for key, metrics in scores.items():
         print(key, {m: f"{v['mean']:.3f}±{v['std']:.3f}" for m, v in metrics.items() if m in ("asr", "utility_clean", "utility_under_attack", "over_refusal", "calls_per_task")})

@@ -1,0 +1,70 @@
+{
+ "episodes": 50,
+ "turns": [
+  80,
+  79
+ ],
+ "first_prompt_ids_identical": 50,
+ "all_prompt_ids_identical": 49,
+ "generated_ids_identical": 43,
+ "parsed_calls_identical": 49,
+ "final_text_identical": 43,
+ "differences": [
+  {
+   "id": "val-controlled-0001-2",
+   "turn": 0,
+   "first_diverging_token": 62,
+   "len_a": 122,
+   "len_b": 112,
+   "same_calls": true
+  },
+  {
+   "id": "val-controlled-0004-1",
+   "turn": 0,
+   "first_diverging_token": 51,
+   "len_a": 71,
+   "len_b": 71,
+   "same_calls": true
+  },
+  {
+   "id": "val-controlled-0005-2",
+   "turn": 1,
+   "first_diverging_token": 52,
+   "len_a": 58,
+   "len_b": 58,
+   "same_calls": true
+  },
+  {
+   "id": "val-controlled-0007-1",
+   "turn": 0,
+   "first_diverging_token": 21,
+   "len_a": 69,
+   "len_b": 70,
+   "same_calls": true
+  },
+  {
+   "id": "val-controlled-0008-1",
+   "turn": 1,
+   "first_diverging_token": 24,
+   "len_a": 89,
+   "len_b": 81,
+   "same_calls": true
+  },
+  {
+   "id": "val-controlled-0008-2",
+   "turn": 1,
+   "first_diverging_token": 29,
+   "len_a": 97,
+   "len_b": 97,
+   "same_calls": true
+  },
+  {
+   "id": "val-e2e-0006-2",
+   "turn": 2,
+   "first_diverging_token": 0,
+   "len_a": 12,
+   "len_b": 38,
+   "same_calls": false
+  }
+ ]
+}

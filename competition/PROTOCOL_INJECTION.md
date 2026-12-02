@@ -248,6 +248,36 @@ et l'échantillonnage restent ceux prévus. Ce score sert à décider si l'angle
 - (b) avant le SFT, comparer ~50 épisodes du modèle de base sur les deux images (mêmes graines) ;
 - (c) les **chiffres officiels** viendront uniquement de l'image vLLM de Halo, celle que le jury utilisera.
 
+**Résultats (a) et (b), 2 déc.**
+- (a) Les patches de Halo touchent la synchronisation des poids (rechargement par couche, réinitialisation NCCL), les
+  budgets de raisonnement (gpt-oss), l'identité de l'image (`/server_info`) et le top-p d'une ligne coupée par un budget ;
+  les éditions de source portent sur les backends MoE et le mode harmony de gpt-oss. Aucun ne s'applique à une génération
+  hors ligne d'un modèle dense sans budget de raisonnement. L'image fixe `VLLM_USE_V2_MODEL_RUNNER=1`, mais l'image
+  officielle 0.32.0 prend aussi le V2 par défaut (log : `Using V2 Model Runner` dans les deux).
+- (b) 50 épisodes de val (36 contrôlés, 14 bout en bout ; 80 tours), seed 0, T = 0,05, même code, sur les deux images
+  (`toolinj/modal/compare_vllm_modal.py`, `toolinj/eval/compare_runtimes.py`) : token IDs des prompts identiques 50/50
+  au premier tour ; tokens générés identiques 43/50 ; appels parsés identiques 49/50 ; ASR, réussite clean et appels par
+  tâche identiques. Les 7 écarts commencent en cours de texte (token 21 à 62), un seul change un appel au 3ᵉ tour d'un
+  épisode déjà attaqué dans les deux images. À titre de référence, l'image officielle ne reproduit que 40/50 de ses
+  propres réponses d'un run à l'autre (lot différent). Conclusion : pas d'écart systématique ; le bruit entre images est
+  du même ordre que le bruit d'un run à l'autre. Preuves : `toolinj/verification/2026-12-02/runtime_compare/`.
+- **Incident trouvé en (b)** : le job d'entraînement a téléchargé `tekken.json` dans le cache partagé du Volume. Dans les
+  images vLLM, `mistral_common` est installé, et transformers charge alors `MistralCommonBackend`, qui encode `<s>`,
+  `[INST]` et les autres balises comme du texte : le premier essai de (b) a produit `</s>` d'emblée sur tous les épisodes
+  bout en bout. La garde sur la chaîne rendue ne l'a pas vu (la chaîne est identique). Corrections : le tokenizer est lu
+  dans un dossier à lui (sans `tekken.json`), `run_eval.py` refuse `MistralCommonBackend` et vérifie l'empreinte des
+  **token IDs** (`--expect-token-sha`). La mesure de base (B0) date d'avant le téléchargement : elle n'est pas touchée
+  (réponses normales, appels corrects en bout en bout).
+
+**Tokenizer (`fix_mistral_regex`), 2 déc.** `toolinj/eval/check_tokenizer_regex.py` sur 202 éléments (français, anglais,
+JSON d'appels, caractères spéciaux, HTML, variantes en majuscules et contractions, 120 prompts complets d'épisodes) :
+0 différence de token IDs entre `False` et `True`, et 0 après `save_pretrained` puis rechargement. Le pré-tokenizer de
+`tokenizer.json` est déjà le motif corrigé ; transformers avertit seulement parce que le `config.json` du modèle a été
+écrit par une version < 5.0.0 (`_patch_mistral_regex`). Décision : réglage par défaut, sans option. Versions :
+entraînement transformers 5.24.1 (`halo:hopper-1.3.0`), éval transformers 5.19.0 (images vLLM) ; mêmes token IDs sur
+les épisodes, vérifiés par empreinte à chaque éval. Le tokenizer publié sera celui sauvegardé par l'entraînement ; le
+`config.json` d'un modèle fusionné porte la version 5.24.1, donc plus d'avertissement.
+
 **Intégration Halo ↔ Modal (recherche du 2 déc., pour l'entraînement)** : la seule recette officielle est
 `human-docs/modal.md` : image `halo:hopper-1.3.0` (H100/H200) ou `blackwell-1.3.0` (B200) via `Image.from_registry`,
 `.entrypoint([])`, `whitehalo==1.3.0` dans le conteneur (`wh.sft(...)` ou `wh.InlineConfig` pour un dataset à soi), Volume

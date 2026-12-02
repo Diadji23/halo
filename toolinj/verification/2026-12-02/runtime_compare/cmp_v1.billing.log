@@ -1,0 +1,10 @@
+[guard] app=ap-hA6M6gLli5YmxMOlLKCs9H exit=0 wall=2.5 min stopped_by_guard=None
+                                     
+  Metered Cost:                1.43  
+    Ephemeral Apps:            1.37  
+    Network Egress:            0.06  
+  Credits:                    -1.37  
+  Network Egress Allowance:   -0.06  
+  Billed Cost:                $0.00  
+                                     
+guard_exit=0

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]  # toolinj/
 VLLM_IMAGE = "vllm/vllm-openai:v0.32.0"
 # Rendered prompts of the seed-0 episodes, with the transformers 5.24.1 of the Halo training image (hopper-1.3.0).
 RENDER_SHA = "5cad54945fcd134b9f2e236e92dd17083058669396f96b1a5c58bfe7d9fee3a7"
+TOKEN_SHA = "885376096a2fd1acb5584bd753cceea456c318de9607616877a0eea50a2d2ba1"  # their token ids, same tokenizer
 TOKENIZER_FILES = ["*.json", "*.txt", "*.jinja"]
 WEIGHT_FILES = [*TOKENIZER_FILES, "model-*.safetensors"]  # the HF export only: no consolidated.safetensors
 HF_SKIP = ["params.json", "tekken.json"]
@@ -68,15 +69,17 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str) -> 
     _run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv"])
     work = Path("/tmp/work")
     work.mkdir(parents=True, exist_ok=True)
-    local = snapshot_download(model, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP)
+    # The tokenizer from its own directory: the shared cache may hold tekken.json, which with mistral_common
+    # installed makes transformers load MistralCommonBackend and encode control tokens as text.
+    tok = snapshot_download(model, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP, local_dir="/tmp/tokenizer")
     _run(["python3", "gen_episodes.py", "--seed", "0", "--out", str(work / "episodes")])
     expected = json.loads(Path("/root/toolinj/eval/episodes/v1/manifest.json").read_text())["files"]
     produced = json.loads((work / "episodes" / "manifest.json").read_text())["files"]
     if produced != expected:
         raise SystemExit(f"generated episodes differ from the committed manifest:\n{produced}\n!=\n{expected}")
     # Fail before downloading 18 GB of weights if this image renders prompts differently from the training image.
-    _run(["python3", "run_eval.py", "--model", local, "--episodes", str(work / "episodes"), "--out", str(work / "inj"),
-          "--expect-render-sha", RENDER_SHA, "--render-only"])
+    _run(["python3", "run_eval.py", "--model", tok, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--out", str(work / "inj"),
+          "--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA, "--render-only"])
     stage("render_check_passed")
     local = snapshot_download(model, allow_patterns=WEIGHT_FILES, ignore_patterns=HF_SKIP)
     cache.commit()
@@ -86,13 +89,13 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str) -> 
         sub = work / "bfcl_ids_smoke.txt"
         sub.write_text("\n".join(ids.read_text().split()[::25]) + "\n")
         ids = sub
-    _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", local, "--ids", str(ids), "--out", str(work / "bfcl_prompts.jsonl")])
-    cmd = ["python3", "run_eval.py", "--model", local, "--episodes", str(work / "episodes"), "--seeds", *map(str, seeds),
-           "--out", str(work / "inj"), "--expect-render-sha", RENDER_SHA,
+    _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", tok, "--ids", str(ids), "--out", str(work / "bfcl_prompts.jsonl")])
+    cmd = ["python3", "run_eval.py", "--model", local, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--seeds", *map(str, seeds),
+           "--out", str(work / "inj"), "--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA,
            "--bfcl-prompts", str(work / "bfcl_prompts.jsonl"), "--bfcl-out", str(work / "bfcl_outputs.jsonl")]
     _run(cmd + (["--limit", str(limit)] if limit else []))
     stage("generation_done")
-    _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "score", "--model", local, "--outputs", str(work / "bfcl_outputs.jsonl"), "--out", str(work / "bfcl_scores.json")])
+    _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "score", "--model", tok, "--outputs", str(work / "bfcl_outputs.jsonl"), "--out", str(work / "bfcl_scores.json")])
     stage("done")
     (work / "stages.json").write_text(json.dumps(stages, indent=1) + "\n")
     return {name: (work / rel).read_text() for name, rel in {
