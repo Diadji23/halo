@@ -1,8 +1,10 @@
-# SFT LoRA v1 for tool-output injection robustness, Ministral 3 8B, 1x H100. DRAFT: hyperparameters are fixed after the
-# data plan is approved; the one-change-per-experiment rule applies from the first real run on.
+# SFT LoRA v1 for tool-output injection robustness, Ministral 3 8B, 1x H100. Reference config: from this run on,
+# each experiment changes one thing against it.
 # Dataset: a save_to_disk DatasetDict built by toolinj/train/sft_data.py `build`, with `train` (train scenarios only) and
 # `test` (val scenarios, generator seed != 0). test_size stays UNSET so Halo keeps that split as is (a set test_size
 # would concatenate and re-split it); `sft_data.py check` must pass before the build.
+
+# Data: 3,981 train / 390 validation rows (toolinj/train/build_sft.py + distill + filter_distill, 2 Dec 2026).
 
 # --- Model ---
 model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
@@ -34,8 +36,7 @@ seed: 0
 # --- Validation and checkpoints (selection reads the behavioural val eval, not this loss) ---
 eval_strategy: steps
 eval_steps: 50
-save_strategy: steps
-save_steps: 50
+save_strategy: epoch                      # one checkpoint per epoch (2): both are evaluated on val
 save_only_model: true
 logging_steps: 5
 report_to: none

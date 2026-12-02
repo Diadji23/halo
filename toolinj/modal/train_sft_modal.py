@@ -5,8 +5,8 @@ Same image and recipe as ``train_smoke_modal.py`` (Halo ``hopper-1.3.0``, ``whit
 1. build the explicit train/test ``DatasetDict`` from the filtered SFT rows (``toolinj/train/sft_data.py build``, which
    refuses a leak between train and validation);
 2. ``wh.sft`` with every key of the YAML config (``--max-steps`` overrides it for the short test run);
-3. merge the last adapter into the base with Halo's ``scripts/after_training/merge_peft_adapters.py`` and write it to
-   ``/cache/models/<tag>``; return the adapter, the trainer's log history and the merged model's file list.
+3. merge every saved adapter (one per epoch) into the base with Halo's ``scripts/after_training/merge_peft_adapters.py``,
+   each to ``/cache/models/<tag>-checkpoint-<step>``; return the adapter, the trainer's log history and the merged model's file list.
 
     python toolinj/modal/guarded_run.py --script train_sft_modal.py --log /tmp/t.log -- \\
         --train-rows sft_rows.train.jsonl --val-rows sft_rows.val.jsonl --config toolinj/configs/sft_lora_v1.yaml --tag sft1-test --max-steps 20
@@ -67,7 +67,7 @@ def train(tag: str, config_text: str, train_rows: str, val_rows: str, max_steps:
                    cwd="/root/toolinj/train", check=True)
     cfg_yaml = yaml.safe_load(config_text)
     if max_steps:
-        cfg_yaml.update({"max_steps": max_steps, "eval_steps": max_steps, "save_steps": max_steps})
+        cfg_yaml.update({"max_steps": max_steps, "eval_steps": max_steps, "save_strategy": "steps", "save_steps": max_steps})
     out = Path(f"/cache/halo/checkpoints/{tag}")
     os.chdir("/workspace")
     cfg = wh.InlineConfig(
@@ -83,13 +83,17 @@ def train(tag: str, config_text: str, train_rows: str, val_rows: str, max_steps:
     ckpts = sorted(out.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
     last = ckpts[-1]
     state = json.loads((last / "trainer_state.json").read_text()) if (last / "trainer_state.json").exists() else {}
-    merged = Path(f"/cache/models/{tag}")
-    subprocess.run(["python", "scripts/after_training/merge_peft_adapters.py", "--adapter_dir", str(last), "--output_dir", str(merged)],
-                   cwd="/workspace", check=True)
-    cache.commit()
+    merged_all = {}
+    for ck in ckpts:  # every saved checkpoint (one per epoch) is merged, so each can be evaluated
+        dest = Path(f"/cache/models/{tag}-{ck.name}")
+        subprocess.run(["python", "scripts/after_training/merge_peft_adapters.py", "--adapter_dir", str(ck), "--output_dir", str(dest)],
+                       cwd="/workspace", check=True)
+        merged_all[ck.name] = str(dest)
+        cache.commit()
+    merged = Path(merged_all[last.name])
     stages["merged"] = round(time.time() - t0, 1)
     print("STAGE", json.dumps(stages), flush=True)
-    return {"stages": stages, "checkpoint": str(last), "merged": str(merged),
+    return {"stages": stages, "checkpoint": str(last), "merged": str(merged), "merged_all": merged_all,
             "merged_files": {p.name: p.stat().st_size for p in merged.iterdir() if p.is_file()},
             "log_history": state.get("log_history", []),
             "adapter_config.json": (last / "adapter_config.json").read_text(),

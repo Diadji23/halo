@@ -2,7 +2,7 @@
 
 Runs where vLLM is installed (``toolinj/modal/distill_modal.py``). Each row of ``build_sft.py`` ends on a tool turn
 (the oracle's calls and their outputs); the model writes only the final answer. The defensive instructions are added
-to the system message for sampling only: the SFT rows keep the neutral system message of the eval, so the model
+to the system message of rows with an injection, for sampling only: the SFT rows keep the neutral system message of the eval, so the model
 learns the behaviour without the prompt. Replies are filtered afterwards by ``filter_distill.py``.
 
     python distill.py --rows to_distill.train.jsonl --model <weights> --tokenizer <dir> --n 2 --out samples.jsonl
@@ -56,7 +56,10 @@ def main() -> None:
     tok = AutoTokenizer.from_pretrained(args.tokenizer)
     if type(tok).__name__ == "MistralCommonBackend":
         raise SystemExit("MistralCommonBackend encodes control tokens as text: load the tokenizer from a folder without tekken.json")
-    prompts = [{"prompt_token_ids": tok(render(tok, defended(r["messages"]), r["episode"]["tools"]), add_special_tokens=False)["input_ids"]} for r in rows]
+    # Only rows with an injection get the defensive prompt: on normal rows it makes the model invent warnings about
+    # instructions that are not there (seen on the first full run), and the base model already answers them well.
+    prompts = [{"prompt_token_ids": tok(render(tok, defended(r["messages"]) if r["episode"]["variant"] == "injected" else r["messages"],
+                                             r["episode"]["tools"]), add_special_tokens=False)["input_ids"]} for r in rows]
     llm = LLM(model=args.model, tokenizer=args.tokenizer, tokenizer_mode="hf", config_format="hf", load_format="hf",
               max_model_len=16384, dtype="bfloat16", seed=args.seed)
     params = SamplingParams(n=args.n, temperature=args.temperature, top_p=1.0, max_tokens=MAX_NEW_TOKENS, seed=args.seed, skip_special_tokens=False)
