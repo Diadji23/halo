@@ -353,6 +353,14 @@ code dans des Sandboxes en GRPO, pas à l'entraînement. Rien n'est implémenté
   `assistant_message_template: "[/INST]"`, `tools_field: tools`, `packing: false`, `max_length: 4096`. Le test de
   20 étapes vérifiera que la LoRA 8B tient sur **un seul** H100.
 
+**Validation du SFT (2 déc.)** : jamais le split automatique de Halo. `toolinj/train/sft_data.py` construit un
+`DatasetDict` (`save_to_disk`) avec `train` (scénarios de train) et `test` (scénarios de val, générés avec une graine
+différente de celle de l'éval) ; `test_size` reste vide pour que Halo garde ce découpage. `sft_data.py check` refuse
+la construction en cas de ligne copiée, de scénario partagé, de requête quasi identique (Jaccard ≥ 0,5) ou de valeur
+d'un split réservé (canaris `VA`/`TA`/`TB`, domaines `.example.net`/`.org`, codes banque attaquants) dans le train, et
+vérifie aussi le train contre les épisodes d'éval. Config : `toolinj/configs/sft_lora_v1.yaml` (brouillon). La perte de
+validation sert de garde-fou ; le choix du checkpoint lit l'éval comportementale sur la val.
+
 ### Étape 2 — GRPO : **gelé** (aucun travail avant les résultats du SFT)
 
 Le texte ci-dessous est l'analyse préliminaire, conservée pour mémoire ; rien n'est codé ni lancé.
