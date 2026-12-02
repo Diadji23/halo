@@ -6,4 +6,6 @@
       results folder).
 - [x] Eval verified on Halo's vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0`): smoke and final eval no. 1 of
       the base and S2 ran on it on 2 Dec (E1); every number for submission comes from that image.
-- [ ] Transcripts of the final evals (16 MB each, not in Git) uploaded to the HF dataset with the episodes.
+- [x] Transcripts of the final evals and val v3 (4 runs, 69 MB) uploaded on 2 Dec to the private HF dataset
+      `Diadji25/toolinj-eval-transcripts` after a trufflehog 3.100.1 scan (no verified secret).
+- [ ] Switch `Diadji25/toolinj-eval-transcripts` to public at submission (user's decision of 2 Dec).
