@@ -1,0 +1,6 @@
+# Halo's ruff rules, plus: toolinj files are CLIs and test drivers, so prints are their interface.
+extend = "../pyproject.toml"
+
+[lint.per-file-ignores]
+"**" = ["T20"]
+"tests/**" = ["E402", "T20"]
