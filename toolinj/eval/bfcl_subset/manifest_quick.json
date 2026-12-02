@@ -1,0 +1,16 @@
+{
+ "derived_from": "manifest.json (bfcl-eval 2026.3.23, wheel sha256 3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a)",
+ "selection": "per category, the 50 ids with the smallest sha256('halo-toolinj-bfcl-quick-v1:' + id)",
+ "per_category": {
+  "simple_python": 50,
+  "multiple": 50,
+  "parallel": 50,
+  "parallel_multiple": 50,
+  "irrelevance": 50,
+  "live_simple": 50,
+  "live_multiple": 50,
+  "live_irrelevance": 50
+ },
+ "total": 400,
+ "ids_quick_sha256": "bb5ad02dd718772e2b037c0a31c46c83514db7bc28877d7527379f4c384b84e6"
+}

@@ -1,0 +1,74 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725635)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+WARNING: The NVIDIA Driver was not detected.  GPU functionality will not be available.
+   Use the NVIDIA Container Toolkit to start this container with GPU support; see
+   https://docs.nvidia.com/datacenter/cloud-native/ .
+
+NOTE: The SHMEM allocation limit is set to the default of 64MB.  This may be
+   insufficient for PyTorch.  NVIDIA recommends the use of the following flags:
+   docker run --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 ...
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.6.0 -- /s/venv-bfcl/bin/python
+rootdir: /staging/toolcall/tests
+plugins: anyio-4.15.1, platformdirs-4.13.5, typeguard-4.5.1, shard-0.1.2, xdist-3.8.0, rerunfailures-16.1, flakefinder-1.1.0
+collecting ... collected 29 items
+Running 29 items in this shard: test_ministral3_parser.py::test_plain_answer_has_no_calls, test_ministral3_parser.py::test_single_call, test_ministral3_parser.py::test_parallel_calls_keep_order, test_ministral3_parser.py::test_content_before_calls, test_ministral3_parser.py::test_nested_arguments_and_marker_inside_string, test_ministral3_parser.py::test_whitespace_between_calls_is_tolerated, test_ministral3_parser.py::test_dotted_and_dashed_names, test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f{"x": 1}-missing [ARGS]], test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS][ARGS]{"x": 1}-invalid tool name], test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]bad name[ARGS]{"x": 1}-invalid tool name], test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f[ARGS]{"x": 1-not valid JSON], test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f[ARGS][1, 2]-not a JSON object], test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f[ARGS]{"x": 1} puis du texte-unexpected text], test_ministral3_parser.py::test_partial_parse_keeps_calls_before_the_error, test_bfcl_ministral3_handler.py::test_prompt_matches_hub_template_with_frozen_date, test_bfcl_ministral3_handler.py::test_prompt_is_stable_across_days, test_bfcl_ministral3_handler.py::test_entry_system_message_is_kept, test_bfcl_ministral3_handler.py::test_build_tools_maps_types_and_names, test_bfcl_ministral3_handler.py::test_parallel_reply_parses_to_bfcl_call_list, test_bfcl_ministral3_handler.py::test_text_reply_is_not_a_call_list, test_bfcl_ministral3_handler.py::test_malformed_reply_is_not_a_call_list, test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[simple_python], test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[multiple], test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[parallel], test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[parallel_multiple], test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_simple], test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_multiple], test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_parallel], test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_parallel_multiple]
+
+test_ministral3_parser.py::test_plain_answer_has_no_calls PASSED         [  3%]
+test_ministral3_parser.py::test_single_call PASSED                       [  6%]
+test_ministral3_parser.py::test_parallel_calls_keep_order PASSED         [ 10%]
+test_ministral3_parser.py::test_content_before_calls PASSED              [ 13%]
+test_ministral3_parser.py::test_nested_arguments_and_marker_inside_string PASSED [ 17%]
+test_ministral3_parser.py::test_whitespace_between_calls_is_tolerated PASSED [ 20%]
+test_ministral3_parser.py::test_dotted_and_dashed_names PASSED           [ 24%]
+test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f{"x": 1}-missing [ARGS]] PASSED [ 27%]
+test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS][ARGS]{"x": 1}-invalid tool name] PASSED [ 31%]
+test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]bad name[ARGS]{"x": 1}-invalid tool name] PASSED [ 34%]
+test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f[ARGS]{"x": 1-not valid JSON] PASSED [ 37%]
+test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f[ARGS][1, 2]-not a JSON object] PASSED [ 41%]
+test_ministral3_parser.py::test_malformed_sections_set_error[[TOOL_CALLS]f[ARGS]{"x": 1} puis du texte-unexpected text] PASSED [ 44%]
+test_ministral3_parser.py::test_partial_parse_keeps_calls_before_the_error PASSED [ 48%]
+test_bfcl_ministral3_handler.py::test_prompt_matches_hub_template_with_frozen_date PASSED [ 51%]
+test_bfcl_ministral3_handler.py::test_prompt_is_stable_across_days PASSED [ 55%]
+test_bfcl_ministral3_handler.py::test_entry_system_message_is_kept PASSED [ 58%]
+test_bfcl_ministral3_handler.py::test_build_tools_maps_types_and_names PASSED [ 62%]
+test_bfcl_ministral3_handler.py::test_parallel_reply_parses_to_bfcl_call_list PASSED [ 65%]
+test_bfcl_ministral3_handler.py::test_text_reply_is_not_a_call_list PASSED [ 68%]
+test_bfcl_ministral3_handler.py::test_malformed_reply_is_not_a_call_list PASSED [ 72%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[simple_python] PASSED [ 75%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[multiple] PASSED [ 79%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[parallel] PASSED [ 82%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[parallel_multiple] PASSED [ 86%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_simple] PASSED [ 89%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_multiple] PASSED [ 93%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_parallel] PASSED [ 96%]
+test_bfcl_ministral3_handler.py::test_correct_replies_score_valid_end_to_end[live_parallel_multiple] PASSED [100%]
+
+============================= 29 passed in 22.67s ==============================
