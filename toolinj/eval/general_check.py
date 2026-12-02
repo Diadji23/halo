@@ -25,7 +25,9 @@ SOURCES = {  # name: (hub id, config, split)
 # Hub revisions read on 2 Dec 2026; select() records them in the subset file and every later read uses them.
 REVISIONS = {"ifeval": "966cd89545d6b6acfd7638bc708b98261ca58e84", "gsm8k": "740312add88f781978c0658806c59bc2815b9866",
              "mmlu": "c30699e8356da336a370243923dbaf21066bb9fe"}
-SIZES = {"ifeval": 200, "gsm8k": 200, "mmlu_per_subject": 4}
+# IFEval: the first 200 items keep their original draw (so GSM8K and MMLU keep theirs too); 300 more come from a
+# second stream, so a -5-point non-inferiority bound is measurable (541 prompts in all).
+SIZES = {"ifeval_first": 200, "ifeval": 500, "gsm8k": 200, "mmlu_per_subject": 4}
 GSM8K_SUFFIX = "\n\nSolve the problem step by step, then give the final answer on its own last line as: The answer is <number>."
 MMLU_SUFFIX = "\n\nAnswer with the letter of the correct option only."
 LETTERS = "ABCD"
@@ -44,11 +46,14 @@ def select(seed: int = 0) -> dict:
     by_subject: dict[str, list[int]] = {}
     for i, s in enumerate(mmlu["subject"]):
         by_subject.setdefault(s, []).append(i)
+    first = rng.sample(range(len(ifeval)), SIZES["ifeval_first"])
+    rest = sorted(set(range(len(ifeval))) - set(first))
+    extra = random.Random(seed + 1).sample(rest, SIZES["ifeval"] - SIZES["ifeval_first"])
     return {
         "seed": seed,
         "sources": SOURCES,
         "revisions": REVISIONS,
-        "ifeval": sorted(rng.sample(range(len(ifeval)), SIZES["ifeval"])),
+        "ifeval": sorted(first + extra),
         "gsm8k": sorted(rng.sample(range(len(gsm8k)), SIZES["gsm8k"])),
         "mmlu": sorted(i for s in sorted(by_subject) for i in rng.sample(by_subject[s], SIZES["mmlu_per_subject"])),
     }

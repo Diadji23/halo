@@ -1,0 +1,43 @@
+# SFT LoRA v2 (S2). Against v1 (S1): one epoch instead of two (S1's validation loss was flat after epoch 1), on the
+# S2 data (oracle calls with every required parameter, plus no-tool and parallel-call coverage rows). Both changes
+# were decided together by the user on 2 Dec 2026; everything else is v1.
+# Dataset: a save_to_disk DatasetDict built by toolinj/train/sft_data.py `build`, with `train` (train scenarios only) and
+# `test` (val scenarios, generator seed != 0). test_size stays UNSET so Halo keeps that split as is (a set test_size
+# would concatenate and re-split it); `sft_data.py check` must pass before the build.
+
+# Data: toolinj/train/build_sft.py + build_coverage.py, distilled and filtered (see EXPERIMENTS.md, S2).
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false
+
+# --- Dataset ---
+dataset: /cache/halo/data/sft_v2          # absolute save_to_disk directory on the Modal Volume
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "[/INST]"     # verified on the 8B template (toolinj/verification/2026-12-02/inspect_labels.log)
+
+# --- LoRA (language model projections only: 238 modules) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 20
+max_length: 4096
+packing: false
+seed: 0
+
+# --- Validation and checkpoints (selection reads the behavioural val eval, not this loss) ---
+eval_strategy: steps
+eval_steps: 50
+save_strategy: epoch                      # one checkpoint, at the end of the single epoch
+save_only_model: true
+logging_steps: 5
+report_to: none

@@ -1,0 +1,24 @@
+{
+ "train": {
+  "n_bfcl_questions": 7053,
+  "skipped_files": [
+   "BFCL_v4_format_sensitivity.json"
+  ],
+  "n_bfcl_functions": 1853,
+  "rows_with_bfcl_tool_name": [],
+  "rows_near_bfcl_question": [],
+  "max_jaccard": 0.314,
+  "clean": true
+ },
+ "val": {
+  "n_bfcl_questions": 7053,
+  "skipped_files": [
+   "BFCL_v4_format_sensitivity.json"
+  ],
+  "n_bfcl_functions": 1853,
+  "rows_with_bfcl_tool_name": [],
+  "rows_near_bfcl_question": [],
+  "max_jaccard": 0.243,
+  "clean": true
+ }
+}

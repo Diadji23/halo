@@ -27,5 +27,5 @@ def test_letter():
 
 def test_subset_is_fixed():
     subset = json.loads((Path(__file__).resolve().parents[1] / "eval" / "general_subset.json").read_text())
-    assert (len(subset["ifeval"]), len(subset["gsm8k"]), len(subset["mmlu"])) == (200, 200, 228)
+    assert (len(subset["ifeval"]), len(subset["gsm8k"]), len(subset["mmlu"])) == (500, 200, 228)
     assert subset["revisions"] == g.REVISIONS
