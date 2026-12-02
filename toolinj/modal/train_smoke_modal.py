@@ -13,6 +13,7 @@ from pathlib import Path
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]  # toolinj/
+REPO = ROOT.parent  # this checkout: Halo at base_commit plus our branch
 HALO_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 MODEL = "mistralai/Ministral-3-8B-Instruct-2512-BF16"
 # The language model's projections only (238 modules on the 8B release, toolinj/verification/2026-12-02/lora_targets.txt).
@@ -24,6 +25,11 @@ image = (
     .entrypoint([])
     # The typing_extensions and aiohttp pins matter only on the legacy Image Builder (human-docs/modal.md).
     .run_commands("pip install --upgrade 'typing_extensions>=4.14' 'aiohttp>=3.12' 'whitehalo==1.3.0'")
+    # Train with this checkout's Halo (base_commit), not the 1.3.0 copy the image holds; same deps (pyproject and
+    # uv.lock unchanged since 1.3.0), so only the package and the entry scripts are replaced.
+    .run_commands("rm -rf /workspace/halo /workspace/scripts")
+    .add_local_dir(REPO / "halo", "/workspace/halo", copy=True, ignore=["**/__pycache__"])
+    .add_local_dir(REPO / "scripts", "/workspace/scripts", copy=True, ignore=["**/__pycache__"])
     .env({
         "PYTHONPATH": "/workspace",
         "CUDA_DEVICE_MAX_CONNECTIONS": "1",
@@ -52,7 +58,8 @@ def _demo_to_sft(src: Path, dst: Path) -> int:
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=40 * 60, retries=0)
 def train(tag: str, max_steps: int) -> dict:
-    import os  # noqa: PLC0415 - the container's own modules
+    import hashlib  # noqa: PLC0415 - the container's own modules
+    import os  # noqa: PLC0415
     import subprocess  # noqa: PLC0415
     import time  # noqa: PLC0415
 
@@ -62,6 +69,9 @@ def train(tag: str, max_steps: int) -> dict:
     t0 = time.time()
     stages = {}
     print(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], capture_output=True, text=True).stdout, flush=True)
+    spans = Path("/workspace/halo/data/completion_spans.py").read_bytes()
+    stages["halo_completion_spans_sha256"] = hashlib.sha256(spans).hexdigest()
+    print("HALO_SRC completion_spans.py sha256", stages["halo_completion_spans_sha256"], flush=True)
     for sub in ("hf/datasets", "halo/tmp", "halo/data", "halo/checkpoints"):
         Path("/cache", sub).mkdir(parents=True, exist_ok=True)
     data = Path(f"/cache/halo/data/demo_sft_{tag}.jsonl")
