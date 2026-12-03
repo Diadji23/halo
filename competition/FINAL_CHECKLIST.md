@@ -9,3 +9,7 @@
 - [x] Transcripts of the final evals and val v3 (4 runs, 69 MB) uploaded on 2 Dec to the private HF dataset
       `Diadji25/toolinj-eval-transcripts` after a trufflehog 3.100.1 scan (no verified secret).
 - [ ] Switch `Diadji25/toolinj-eval-transcripts` to public at submission (user's decision of 2 Dec).
+- [x] S2 published on 3 Dec as PRIVATE HF model repos: merged model `Diadji25/ministral-3-8b-toolinj-s2-merged` and LoRA
+      adapter `Diadji25/ministral-3-8b-toolinj-s2-lora` (separate repos, minimal model cards; shard, adapter and tokenizer
+      SHA-256 checked against `sft2_freeze.json` before upload).
+- [ ] Decide at submission whether to switch the two S2 model repos to public (not done; user's decision).
