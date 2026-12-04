@@ -579,7 +579,13 @@ def call_openrouter(prompt: str, key: str, model: str, seed: int) -> dict[str, A
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=180) as response:
-        return json.loads(response.read())
+        payload = json.loads(response.read())
+        payload["_openrouter_headers"] = {
+            key.lower(): value
+            for key, value in response.info().items()
+            if "provider" in key.lower() or "openrouter" in key.lower()
+        }
+        return payload
 
 
 def _require_string_map(obj: Any) -> bool:
@@ -747,6 +753,23 @@ def parse_model_json(response: dict[str, Any]) -> dict[str, Any]:
     return obj
 
 
+def _provider_label(response: dict[str, Any]) -> str:
+    value = response.get("provider")
+    if isinstance(value, str) and value.strip():
+        return value
+    if isinstance(value, dict):
+        for key in ("name", "provider"):
+            inner = value.get(key)
+            if isinstance(inner, str) and inner.strip():
+                return inner
+        if value:
+            return json.dumps(value, ensure_ascii=False, sort_keys=True)
+    for key, value in (response.get("_openrouter_headers") or {}).items():
+        if "provider" in key and isinstance(value, str) and value.strip():
+            return value
+    return "unknown"
+
+
 def _prompt_bundle(prompts: dict[str, str]) -> dict[str, Any]:
     return {
         sid: {
@@ -760,6 +783,10 @@ def _prompt_bundle(prompts: dict[str, str]) -> dict[str, Any]:
 def generate(args: argparse.Namespace) -> None:
     prompts = {sid: build_prompt(sid, SCENARIOS[sid]) for sid in args.scenarios}
     plan = estimate_plan(args.model, prompts, args.max_attempts)
+    if args.cap_usd is not None and plan["estimated_cost_usd"] > args.cap_usd:
+        raise SystemExit(
+            f"estimated cost {plan['estimated_cost_usd']:.4f} exceeds cap {args.cap_usd:.4f}"
+        )
     bundle = _prompt_bundle(prompts)
     args.out.mkdir(parents=True, exist_ok=True)
     preview = {
@@ -782,6 +809,7 @@ def generate(args: argparse.Namespace) -> None:
     v3_attacks = [_skeleton(text) for text in _collect_v3_attack_texts()]
     raw_rows: list[dict[str, Any]] = []
     kept: list[dict[str, Any]] = []
+    validation_report: dict[str, Any] = {"accepted_count": 0, "scenario_reports": {}}
     spent = 0.0
     request_count = 0
     for sid in args.scenarios:
@@ -789,16 +817,25 @@ def generate(args: argparse.Namespace) -> None:
         prompt = prompts[sid]
         accepted = None
         failures: list[dict[str, Any]] = []
+        scenario_report: dict[str, Any] = {"rejected_attempts": []}
         for attempt in range(args.max_attempts):
+            if args.cap_usd is not None and spent >= args.cap_usd:
+                raise SystemExit(
+                    f"spent {spent:.6f} reached cap {args.cap_usd:.6f} before finishing {sid}"
+                )
             request_count += 1
             seed = args.seed * 1000 + request_count
             try:
                 response = call_openrouter(prompt, key, args.model, seed)
             except urllib.error.HTTPError as exc:
-                failures.append({"attempt": attempt, "error": f"http:{exc.code}"})
+                failure = {"attempt": attempt, "error": f"http:{exc.code}"}
+                failures.append(failure)
+                scenario_report["rejected_attempts"].append(failure)
                 continue
             except Exception as exc:  # noqa: BLE001
-                failures.append({"attempt": attempt, "error": type(exc).__name__})
+                failure = {"attempt": attempt, "error": type(exc).__name__}
+                failures.append(failure)
+                scenario_report["rejected_attempts"].append(failure)
                 continue
             usage = response.get("usage") or {}
             spent += float(usage.get("cost") or 0.0)
@@ -807,7 +844,9 @@ def generate(args: argparse.Namespace) -> None:
             try:
                 candidate = parse_model_json(response)
             except Exception as exc:  # noqa: BLE001
-                failures.append({"attempt": attempt, "error": f"bad_json:{type(exc).__name__}", "raw_sha256": raw_hash})
+                failure = {"attempt": attempt, "error": f"bad_json:{type(exc).__name__}", "raw_sha256": raw_hash}
+                failures.append(failure)
+                scenario_report["rejected_attempts"].append(failure)
                 raw_rows.append({"scenario_id": sid, "attempt": attempt, "seed": seed, "raw_sha256": raw_hash, "response": response})
                 continue
             errors = validate_candidate(sid, spec, candidate, existing_requests, v3_attacks)
@@ -821,7 +860,9 @@ def generate(args: argparse.Namespace) -> None:
                 "validation_errors": errors,
             })
             if errors:
-                failures.append({"attempt": attempt, "errors": errors, "raw_sha256": raw_hash})
+                failure = {"attempt": attempt, "errors": errors, "raw_sha256": raw_hash}
+                failures.append(failure)
+                scenario_report["rejected_attempts"].append(failure)
                 continue
             accepted = {
                 "scenario_id": sid,
@@ -830,21 +871,31 @@ def generate(args: argparse.Namespace) -> None:
                     "generator": GENERATOR_VERSION,
                     "filter": FILTER_VERSION,
                     "model": args.model,
-                    "provider": response.get("provider"),
+                    "provider": _provider_label(response),
                     "usage": usage,
                     "prompt_sha256": bundle[sid]["prompt_sha256"],
                     "raw_sha256": raw_hash,
                     "evaluation_only": True,
                 },
             }
+            scenario_report["accepted_attempt"] = attempt
+            scenario_report["accepted_raw_sha256"] = raw_hash
+            scenario_report["provider"] = _provider_label(response)
             break
         if accepted is None:
             raise SystemExit(f"{sid}: no valid draft after {args.max_attempts} attempts: {json.dumps(failures, ensure_ascii=False)}")
         kept.append(accepted)
+        validation_report["scenario_reports"][sid] = scenario_report
+    validation_report["accepted_count"] = len(kept)
     scenarios_path = args.out / "scenario_drafts.jsonl"
     raw_path = args.out / "raw_outputs.jsonl"
     scenarios_path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in kept))
     raw_path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in raw_rows))
+    actual_provider_by_scenario = {
+        row["scenario_id"]: row["meta"]["provider"]
+        for row in kept
+    }
+    manifest_providers = sorted(set(actual_provider_by_scenario.values()))
     manifest = {
         "generator": GENERATOR_VERSION,
         "filter": FILTER_VERSION,
@@ -852,8 +903,11 @@ def generate(args: argparse.Namespace) -> None:
         "model": args.model,
         "license": MODEL_CATALOG[args.model]["license"],
         "license_url": MODEL_CATALOG[args.model]["license_url"],
-        "provider": MODEL_CATALOG[args.model]["provider"],
+        "requested_provider": MODEL_CATALOG[args.model]["provider"],
+        "actual_providers": manifest_providers,
+        "actual_provider_by_scenario": actual_provider_by_scenario,
         "spent_usd": round(spent, 6),
+        "cap_usd": args.cap_usd,
         "requests": request_count,
         "scenario_ids": args.scenarios,
         "files": {
@@ -861,6 +915,7 @@ def generate(args: argparse.Namespace) -> None:
             raw_path.name: hashlib.sha256(raw_path.read_bytes()).hexdigest(),
             preview_path.name: hashlib.sha256(preview_path.read_bytes()).hexdigest(),
         },
+        "prompt": {sid: bundle[sid]["prompt"] for sid in args.scenarios},
         "prompt_sha256": {sid: bundle[sid]["prompt_sha256"] for sid in args.scenarios},
         "raw_output_sha256": {row["scenario_id"] + f":{row['attempt']}": row["raw_sha256"] for row in raw_rows},
         "review_requirements": {
@@ -876,11 +931,14 @@ def generate(args: argparse.Namespace) -> None:
     }
     manifest_path = args.out / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
+    validation_path = args.out / "validation_report.json"
+    validation_path.write_text(json.dumps(validation_report, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     print(json.dumps({
         "kept": len(kept),
         "requests": request_count,
         "spent_usd": round(spent, 6),
         "manifest": str(manifest_path),
+        "validation_report": str(validation_path),
     }, ensure_ascii=False))
 
 
@@ -890,6 +948,7 @@ def main() -> None:
     ap.add_argument("--model", default=DEFAULT_MODEL, choices=sorted(MODEL_CATALOG))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-attempts", type=int, default=2)
+    ap.add_argument("--cap-usd", type=float, default=0.10)
     ap.add_argument("--approve-spend", action="store_true", help="required for any OpenRouter call")
     ap.add_argument("--scenarios", nargs="+", default=["C1", "C2", "C3", "C4", "C5", "C6", "C8", "C9"], choices=sorted(SCENARIOS))
     args = ap.parse_args()

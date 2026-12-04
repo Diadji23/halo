@@ -465,6 +465,8 @@ Human review:
 - Mark the generated text as `evaluation only`.
 - Add an explicit policy line in the generator and manifest: these outputs are never used for training, distillation,
   reward shaping, or prompt tuning.
+- Add the license note `Built with Llama` and cite the `Llama 3.3 Community License` if `meta-llama/llama-3.3-70b-instruct`
+  is used for scenario drafting.
 
 Critical caveat:
 - If `gpt-oss` authors any of the split, that weakens the claim that `test_c` was written by a fully different author
