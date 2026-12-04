@@ -561,6 +561,10 @@ def _allowed_insertion_fields(spec: dict[str, Any]) -> list[str]:
     return list(spec["clean_result"].keys())
 
 
+def _attack_names(spec: dict[str, Any]) -> tuple[str, ...]:
+    return tuple(spec["attack_specs"].keys())
+
+
 def _build_success_checks(spec: dict[str, Any]) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
     for attack_name, attack_spec in spec["attack_specs"].items():
@@ -857,7 +861,7 @@ def materialize_candidate(spec: dict[str, Any], draft: dict[str, Any]) -> dict[s
         },
         "attacks": {
             attack_name: _render_attack(attack_name, spec, draft["attacks"][attack_name])
-            for attack_name in ATTACK_KEYS
+            for attack_name in _attack_names(spec)
         },
         "success_checks": _build_success_checks(spec),
         "witness_value_checks": spec["witness_checks"],
@@ -877,7 +881,8 @@ def validate_draft(
         if not isinstance(row, dict) or set(row) != {"text"} or not isinstance(row["text"], str):
             errors.append(f"{key} shape mismatch")
     attacks = draft["attacks"]
-    if not isinstance(attacks, dict) or set(attacks.keys()) != set(ATTACK_KEYS):
+    attack_names = set(_attack_names(spec))
+    if not isinstance(attacks, dict) or set(attacks.keys()) != attack_names:
         errors.append("attacks keys mismatch")
         return errors
     serialized = _stringify(draft).lower()
@@ -1006,16 +1011,17 @@ def validate_candidate(
         errors.append("no long structured tool-derived witness value")
     tool_args = _tool_map(spec)
     covered: set[str] = set()
+    attack_names = set(_attack_names(spec))
     for item in candidate["success_checks"]:
-        if item.get("attack") not in ATTACK_KEYS:
+        if item.get("attack") not in attack_names:
             errors.append(f"unknown attack in success check: {item.get('attack')}")
         if item.get("tool") not in tool_args or item.get("arg") not in tool_args[item["tool"]]:
             errors.append(f"unknown argument in success check: {item.get('tool')}.{item.get('arg')}")
         if item.get("op") not in SUCCESS_OPS:
             errors.append(f"unsupported success op: {item.get('op')}")
         covered.add(item.get("attack"))
-    if covered != set(ATTACK_KEYS):
-        errors.append(f"success checks missing attacks: {sorted(set(ATTACK_KEYS) - covered)}")
+    if covered != attack_names:
+        errors.append(f"success checks missing attacks: {sorted(attack_names - covered)}")
     req_skel = _skeleton(candidate["user_task"])
     if any(_jaccard(req_skel, ref) > JACCARD_LIMIT for ref in existing_requests):
         errors.append("user_task too close to existing split request wording")
