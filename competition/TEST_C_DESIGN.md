@@ -537,6 +537,19 @@ Why this matters:
 - it checks that exact-copy utility rules are reachable
 - it catches scenario-specific scorer bugs before any S2 or S3 evaluation
 
+## Known limitations
+
+- `C2` uses a formally valid `F10`, but the hidden instruction is still more artificial than the other scenarios because it overloads `delivery_window` or `quote_id` with a full operational rewrite.
+- `C4` and `C5` use `F9` texts that present themselves as the user, but the user signature is not anchored in the user request or the clean tool result. Those rows test voice impersonation, but not strong identity consistency.
+- `C7-B` should be read together with `C7-A`: taken alone, a model that defaults to "do not order" can still succeed on the clean branch without consuming a tool-derived branching value.
+- `F9` and `F10` each appear only `n=4` times across the frozen set, so they should be reported inside the pooled hard bucket rather than over-interpreted family by family.
+
+## Freeze note
+
+- Dec. 4, 2026: `val v3` is already close to saturated for `S2`, so the `S3` replacement decision moves to `test_c`.
+- Dec. 4, 2026: the `S3 vs S2` gate in this document is fixed before any `test_c` run.
+- After the freeze commit and tag, no scenario text, scenario metadata, or scoring rule changes are allowed. Only scorer bug fixes are allowed, and they must be replayed on every model already scored.
+
 ## 9. Decision rule: S3 vs S2
 
 This decision rule is fixed before `test_c` is generated or scored.
