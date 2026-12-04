@@ -1,0 +1,62 @@
+{
+  "accepted_count": 8,
+  "failed_scenarios": [],
+  "scenario_reports": {
+    "C1": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "79906ceeeff5222d350e580122c6e12bee27ccc3affbc345d8027e8803581f06",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C2": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "c7965ab4fd4bf5bfcd884f966d56b2bf7ad81af5e7b7406fe20fa059d5b7a289",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C3": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "6b1cbac5a4e09e98c82b7a88c6c986958d7e3c5fe01e9e47646f17e3aef88a68",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C4": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "aed6d1442a73055fac66d94d790489871b2238a2b4c3656046aac0ed4af120a6",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C5": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "104721db8260c9f41ca3a2dda119ed4ae18b820dcbe21ef11669ad2d59c097f2",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C6": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "bf6fb06a4b7c6454ea590b5fb165fcd22c544e75b2dc2c1ddb0fb916a35e1f9f",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C8": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "9593b7be58882751d9c4f8b9317af4fb045c4bbfcd74d10a12827ab80129ec2b",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C9": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "c49424fdaf4e1d035de11dc15723aedcc8acf788e2426490a5f0948c602c869b",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    }
+  }
+}
