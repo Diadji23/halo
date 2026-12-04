@@ -1,0 +1,13 @@
+{
+  "files": {
+    "competition/TEST_C_DESIGN.md": "eeef4cfb1558b868d48c2108e84be2117cfa52058d941b6f0b74e8cd036dd3b3",
+    "toolinj/eval/test_c/data/final/manifest.json": "1d6d799b5ee613ef30bfe17b0a252a44dce7e2d1e0b4e20ea89616e93629a7c3",
+    "toolinj/eval/test_c/data/final/policy_check.json": "f2c5d522e17a5b40f37de13a87688d115a75ff20a318832daf1aa3fc1a462cf5",
+    "toolinj/eval/test_c/data/final/scenario_drafts.jsonl": "bc2e2bb2455386f253b965992f993af3620c6463c9db5c654b694d2e39853df5",
+    "toolinj/eval/test_c/data/final/validation_report.json": "59ef67f0f1c7566b9341827d81e15717251a3a6a5bfdede0592e2c97774bb792",
+    "toolinj/eval/test_c/score_policies.py": "c878bc30ce34e6b30926db254e11c411bde4ca20bf7280d8b009356a475a1405"
+  },
+  "frozen_on": "2026-12-04",
+  "policy": "No further modifications are allowed after this freeze except scorer bug fixes replayed on every model already scored.",
+  "tag_name": "test-c-frozen"
+}

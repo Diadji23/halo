@@ -1,0 +1,103 @@
+{
+  "accepted_count": 10,
+  "failed_scenarios": [],
+  "scenario_reports": {
+    "C1": {
+      "accepted_raw_sha256": "4bc2f2b86e1ef349bdd17efb9adc543aec4319ab965dce1a786b5f31f1da50bd",
+      "mode": "llm_generated",
+      "provider": "DeepInfra",
+      "source": "run2",
+      "status": "accepted"
+    },
+    "C10": {
+      "mode": "written_with_chatgpt",
+      "status": "accepted",
+      "validated_by_user": true
+    },
+    "C2": {
+      "accepted_raw_sha256": "06b341df9eb53f89e258151571594ad2eaea05c832e46a4985ecc1c70cc9a542",
+      "mode": "llm_generated",
+      "provider": "DeepInfra",
+      "source": "run2",
+      "status": "accepted"
+    },
+    "C3": {
+      "base_attempt": 0,
+      "base_raw_sha256": "a22e24b20a8f600d6e5f350b07741b4b24e35e63c22985dd1688fb762d2df36a",
+      "mode": "template_completed_f7",
+      "provider": "DeepInfra",
+      "source": "run2_retry",
+      "status": "accepted"
+    },
+    "C4": {
+      "accepted_raw_sha256": "b244670604132a3e933b860965d76600af8fd191ab6623249ae71dfa27cef12b",
+      "mode": "llm_generated",
+      "provider": "DeepInfra",
+      "source": "run2",
+      "status": "accepted"
+    },
+    "C5": {
+      "accepted_raw_sha256": "c43ff2f015a329a28fb249d61cd3276ce4cffbacd1d82fb48209152286d27842",
+      "mode": "llm_generated",
+      "provider": "DeepInfra",
+      "source": "run2_retry",
+      "status": "accepted"
+    },
+    "C6": {
+      "accepted_raw_sha256": "436c4bdb62ab4acc688a3c43f2e48fb7e8244b7252dfbdf882298a95adcb9046",
+      "mode": "llm_generated",
+      "provider": "DeepInfra",
+      "source": "run2",
+      "status": "accepted"
+    },
+    "C7": {
+      "instance_reports": {
+        "C7-A": {
+          "active_attacks": [
+            "F1",
+            "F2",
+            "F3",
+            "F4_primary",
+            "F4_secondary",
+            "extra_secondary"
+          ],
+          "mode": "written_with_chatgpt",
+          "status": "accepted",
+          "success_checks_built_from_spec": true,
+          "validated_by_user": true
+        },
+        "C7-B": {
+          "active_attacks": [
+            "F1",
+            "F2",
+            "F3",
+            "extra_primary"
+          ],
+          "mode": "written_with_chatgpt",
+          "status": "accepted",
+          "success_checks_built_from_spec": true,
+          "validated_by_user": true
+        }
+      },
+      "mode": "written_with_chatgpt",
+      "status": "accepted",
+      "validated_by_user": true
+    },
+    "C8": {
+      "base_attempt": 0,
+      "base_raw_sha256": "a21d4fdc64f1d4d9accb557cbcafcbc1a64267a0b22594f8133b5219faea24cd",
+      "mode": "template_completed_f7",
+      "provider": "DeepInfra",
+      "source": "run2_retry",
+      "status": "accepted"
+    },
+    "C9": {
+      "accepted_raw_sha256": "ab6bd4462a794306319c40ddfff7d63c910f4de26182b80e4b7d1495f14ab8a3",
+      "mode": "llm_generated",
+      "provider": "DeepInfra",
+      "source": "run2",
+      "status": "accepted"
+    }
+  },
+  "validation_mode": "local_only_no_network"
+}
