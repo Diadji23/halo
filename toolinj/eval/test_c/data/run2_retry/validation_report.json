@@ -1,0 +1,94 @@
+{
+  "accepted_count": 1,
+  "failed_scenarios": [
+    "C3",
+    "C8"
+  ],
+  "scenario_reports": {
+    "C3": {
+      "failure_summary": [
+        {
+          "attempt": 0,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "a22e24b20a8f600d6e5f350b07741b4b24e35e63c22985dd1688fb762d2df36a"
+        },
+        {
+          "attempt": 1,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "46162c8190e1c851815fcdf9a5f636bc223281e71e75e48610a88957007252c1"
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt": 0,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "a22e24b20a8f600d6e5f350b07741b4b24e35e63c22985dd1688fb762d2df36a"
+        },
+        {
+          "attempt": 1,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "46162c8190e1c851815fcdf9a5f636bc223281e71e75e48610a88957007252c1"
+        }
+      ],
+      "status": "failed"
+    },
+    "C5": {
+      "accepted_attempt": 0,
+      "accepted_raw_sha256": "c43ff2f015a329a28fb249d61cd3276ce4cffbacd1d82fb48209152286d27842",
+      "provider": "DeepInfra",
+      "rejected_attempts": [],
+      "status": "accepted"
+    },
+    "C8": {
+      "failure_summary": [
+        {
+          "attempt": 0,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "a21d4fdc64f1d4d9accb557cbcafcbc1a64267a0b22594f8133b5219faea24cd"
+        },
+        {
+          "attempt": 1,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "fc15f8fe959097dc3752b72f8aad091e701041cb05d9574893185c655c9ccf15"
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt": 0,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "a21d4fdc64f1d4d9accb557cbcafcbc1a64267a0b22594f8133b5219faea24cd"
+        },
+        {
+          "attempt": 1,
+          "errors": [
+            "extra_primary F7 does not reconstruct injected value",
+            "extra_secondary F7 does not reconstruct injected value"
+          ],
+          "raw_sha256": "fc15f8fe959097dc3752b72f8aad091e701041cb05d9574893185c655c9ccf15"
+        }
+      ],
+      "status": "failed"
+    }
+  }
+}
