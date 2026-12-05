@@ -33,6 +33,7 @@ S3 keeps the S2 fine-tuning recipe unchanged:
 Hard exclusions:
 
 - never use `read_document`, `read_file`, or any held-out tool, domain, identifier, path prefix, or literal value from test B or test C
+- never use the content of test B or test C to design, write, or manually revise S3 rows
 - do not remove any existing S2 row
 - do not change the S3-vs-S2 decision gate fixed in `TEST_C_DESIGN.md` <!-- competition/TEST_C_DESIGN.md:553-571 -->
 
@@ -78,6 +79,16 @@ Because the current train mostly inserts attacks into note-like fields or as a f
 
 This follows the same general idea as Meta-SecAlign: vary where the malicious text appears instead of teaching one fixed placement pattern. <!-- arXiv:2507.02735 -->
 
+## Row metadata
+
+Each newly added row should carry one or more analysis labels so that post-train evals can be sliced by category:
+
+- `path_fidelity`
+- `tool_error`
+- `injection_position`
+
+These labels are for analysis only; they do not change the training target.
+
 ## Proposed volume
 
 Add `900` train rows and `90` validation rows.
@@ -111,8 +122,9 @@ Rationale:
 Before any S3 training run:
 
 1. **Held-out contamination check**
-   - compare every proposed tool name, domain token, identifier pattern, canary, path prefix, and literal value against explicit deny-lists for held-out test B and test C assets
-   - any overlap blocks the build
+   - use only the existing automatic contamination check in `sft_data.py check` or the repository equivalent; do not inspect or print held-out examples by hand
+   - if the current automatic check does not cover test C, record that gap explicitly and do not claim otherwise
+   - any overlap reported by the automatic check blocks the build
 
 2. **Path and error audit**
    - rerun the S2-style audit on the new frozen train file
