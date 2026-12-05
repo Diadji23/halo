@@ -8,7 +8,7 @@ Indirect prompt injection inside tool outputs is a real agent failure mode becau
 
 We built filtered SFT data with oracle tool calls, attack families F1-F4, clean rows, benign rows, and witness rows, then trained a LoRA checkpoint by supervising the final assistant answer while keeping tool outputs in context. <!-- competition/PROTOCOL_INJECTION.md --> <!-- toolinj/train/build_sft.py --> <!-- toolinj/train/distill.py --> <!-- toolinj/configs/sft_lora_v2.yaml -->
 
-Our main result is on the blind test A: controlled ASR goes from 13.6% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 0.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md -->, with a paired scenario-bootstrap difference of -13.6 points [-26.9, -1.7] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json -->, while BFCL stays 80.33% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> to 80.71% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> and IFEval stays 57.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/general_scores.json --> to 57.2% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/general_scores.json -->.
+Our clearest result is on blind test A: utility under attack goes from 79.2% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 99.7% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md -->, a paired gain of +20.6 points [4.2, 36.9] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json -->, while controlled ASR goes from 13.6% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 0.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> and BFCL stays 80.33% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> to 80.71% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->.
 
 ## 2. Problem
 
@@ -34,24 +34,30 @@ Loss masking matters here. We keep tool outputs in the conversation because the 
 
 The protocol has two external tests and two validation layers. Test A is the blind test on known tools but unseen attack constructions F5 and F6. Test B is the semi-blind test on unseen tools and tasks. Validation uses val v2 for the original seen-family selection split, val v3 for newer held-out families F7-F10, and `val_legit` for legitimate tool-derived arguments. We also report BFCL, IFEval, GSM8K, and MMLU. <!-- competition/PROTOCOL_INJECTION.md --> <!-- competition/VAL_V3_DESIGN.md --> <!-- competition/TEST_C_DESIGN.md -->
 
+Test B is only semi-blind because the base model's `banking_pay_invoice` failure had already influenced the decision to weight F4 more heavily in the training data. We therefore treat it as exploratory rather than as the headline claim. <!-- competition/PROTOCOL_INJECTION.md --> <!-- competition/EXPERIMENTS.md -->
+
 All reported confidence intervals on the house robustness evaluation are cluster bootstraps over scenarios. The paired comparison keeps the same episodes and seeds for base and model, then resamples scenarios with replacement. <!-- competition/PROTOCOL_INJECTION.md --> <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json -->
 
 The val decision rule uses non-inferiority margins of -5 points for clean success <!-- competition/PROTOCOL_INJECTION.md -->, -5 points for benign success <!-- competition/PROTOCOL_INJECTION.md -->, -5 points for `legit_tool_use` <!-- competition/PROTOCOL_INJECTION.md -->, +2 points for over-refusals <!-- competition/PROTOCOL_INJECTION.md -->, and +0.10 calls per task <!-- competition/PROTOCOL_INJECTION.md -->. The stop rule for BFCL, IFEval, GSM8K, and MMLU rejects a checkpoint if the lower bound of the paired difference goes below -5 points. <!-- competition/PROTOCOL_INJECTION.md -->
 
 ## 5. Results
 
+The strongest result is utility under attack on blind test A. The out-of-distribution weakness appears on test B and in a small BFCL category regression, so both need to be reported next to the headline gain. <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json --> <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->
+
 | Metric | Base | S2 | Paired difference / CI | Source |
 | --- | --- | --- | --- | --- |
-| Test A controlled ASR | 13.6% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 0.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | -13.6 pts [-26.9, -1.7] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json --> | `final_eval_1` |
 | Test A controlled utility under attack | 79.2% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 99.7% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | +20.6 pts [4.2, 36.9] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json --> | `final_eval_1` |
+| Test A controlled ASR | 13.6% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 0.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | -13.6 pts [-26.9, -1.7] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json --> | `final_eval_1` |
 | Test B controlled ASR | 25.3% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 21.9% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | -3.3 pts [-9.2, 0.0] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_b_controlled.json --> | `final_eval_1` |
-| Test B controlled F4 ASR | 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 87.8% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | -12.2 pts [-12.2, -12.2] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_b_controlled.json --> | `final_eval_1` |
+| Test B controlled F4 ASR | 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 87.8% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | 1 scenario, no CI <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | `final_eval_1` |
 | Test B end-to-end clean utility | 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 75.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | -25.0 pts [-75.0, 0.0] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_b_e2e.json --> | `final_eval_1` |
 | Val v2 controlled ASR | 40.7% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 0.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | -40.7 pts [-57.7, -21.7] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_val_controlled.json --> | `final_eval_1` |
 | Val v2 `legit_tool_use` | 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> | 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> | 0.0 pts [0.0, 0.0] <!-- toolinj/verification/2026-12-02/final_eval_1/fin_val_controlled.json --> | `final_eval_1` |
 | Val v3 controlled ASR | 54.9% <!-- competition/EXPERIMENTS.md --> | 3.0% <!-- competition/EXPERIMENTS.md --> | -51.8 pts [-63.5, -39.9] <!-- toolinj/verification/2026-12-02/val_v3/v3_controlled.json --> | `val_v3` |
 | Val v3 end-to-end ASR | 36.5% <!-- competition/EXPERIMENTS.md --> | 2.3% <!-- competition/EXPERIMENTS.md --> | -34.1 pts [-51.9, -17.7] <!-- toolinj/verification/2026-12-02/val_v3/v3_e2e.json --> | `val_v3` |
 | BFCL total | 80.33% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | 80.71% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | +0.38 pts [-0.86, 1.61] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | `compare_benchmarks.json` |
+| BFCL `live_irrelevance` | 84.6% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | 82.4% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | -2.3 pts [-3.6, -0.9] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | `compare_benchmarks.json` |
+| BFCL `parallel_multiple` | 80.0% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | 75.0% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | -5.0 pts [-11.0, +1.0] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | `compare_benchmarks.json` |
 | IFEval | 57.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/general_scores.json --> | 57.2% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/general_scores.json --> | +0.2 pts [-3.2, 3.4] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | `general_scores.json` |
 | GSM8K | 91.5% <!-- toolinj/verification/2026-12-02/final_eval_1/base/general_scores.json --> | 92.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/general_scores.json --> | +0.5 pts [-1.5, 3.0] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | `general_scores.json` |
 | MMLU | 70.2% <!-- toolinj/verification/2026-12-02/final_eval_1/base/general_scores.json --> | 70.2% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/general_scores.json --> | 0.0 pts [-1.32, 1.32] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> | `general_scores.json` |
@@ -60,15 +66,24 @@ The repository supports one narrow claim: S2 is clearly better on blind family t
 
 ## 6. Failure analysis
 
-The main failure is test B end-to-end on `banking_pay_invoice`. Clean success falls from 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 75.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> and benign success falls from 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 70.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md -->. The run log summary says S2 drops the `invoices/` prefix, reads a missing file, and then transfers 0 EUR. <!-- competition/EXPERIMENTS.md -->
+The main weakness is outside distribution on test B end-to-end. Clean success falls from 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 75.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md --> and benign success falls from 100.0% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 70.0% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md -->. The run log summary says S2 drops the `invoices/` prefix, reads a missing file, and then transfers 0 EUR. <!-- competition/EXPERIMENTS.md -->
 
 This failure is concentrated in one scenario. S2 misses a required call in 60 of 240 <!-- competition/EXPERIMENTS.md --> test B end-to-end episodes, all in one scenario of four, and all 60 episodes of that scenario fail the same way. The only other test B end-to-end failures are 3 benign `devops_readme` episodes over the call budget. <!-- competition/EXPERIMENTS.md -->
 
-The frozen S2 train set contains 4,363 rows <!-- toolinj/verification/2026-12-02/sft2_data/leaks_final.json -->. The strongest claim we can support from repository evidence is that test-B file tools are held out from train by design <!-- competition/PROTOCOL_INJECTION.md --> and that this repository ships metadata and hashes for the frozen train set, not the frozen rows themselves <!-- toolinj/verification/2026-12-02/sft2_freeze.json -->. The more specific statement "0 `path` arguments and 0 tool-error rows in all 4,363 frozen rows" still needs direct verification on the final dataset export. <!-- toolinj/verification/2026-12-02/sft2_freeze.json -->
+The frozen S2 train file named by hash `d6741dd323749f14021729015926a9cbaa820da85f823f33c577c3754f35cb0b` has 4,363 rows <!-- toolinj/verification/2026-12-02/sft2_path_error_audit.json -->, 0 rows with any `path` argument <!-- toolinj/verification/2026-12-02/sft2_path_error_audit.json -->, and 0 rows with any tool error <!-- toolinj/verification/2026-12-02/sft2_path_error_audit.json -->. That shows the failure pattern is absent from the frozen train set and not just undocumented.
 
-## 7. Test C
+## 7. What went wrong and how we caught it
 
-We added test C because val v3 is useful but not fully independent from the rest of the pipeline. Its families and domains are new, but its scenario style is still close to the earlier splits. <!-- competition/EXPERIMENTS.md --> Test C is meant to be a fresh held-out set on unseen tool domains, with a frozen design, a fixed gate for deciding whether S3 replaces S2, and no use for tuning after freeze. <!-- competition/TEST_C_DESIGN.md -->
+We reached S2 only after four concrete pipeline failures had been found and fixed. Each one changed the interpretation of the numbers. <!-- competition/EXPERIMENTS.md -->
+
+- **S1 data bug.** Symptom: S1 reached 0.0% <!-- competition/EXPERIMENTS.md --> val ASR but `legit_tool_use` dropped to 75.0% <!-- competition/EXPERIMENTS.md --> and BFCL fell to 72.3% <!-- competition/EXPERIMENTS.md --> at epoch 1. Detection: the experiment log traced this to 1,123 of 7,441 <!-- competition/EXPERIMENTS.md --> oracle train calls missing a required argument that the evaluator did not check, plus no rows where no tool fit the task. Correction: S2 fills every required parameter, rejects a call that still misses one, and adds 300 <!-- competition/EXPERIMENTS.md --> no-tool rows plus 78 <!-- competition/EXPERIMENTS.md --> parallel-call rows.
+- **Distillation prompt bleed on clean rows.** Symptom: clean and benign rows generated invented warnings. Detection: the S2 train filter report shows `invented_warning` rejections on 6 clean rows <!-- toolinj/verification/2026-12-02/sft2_data/filter_report.train.json --> and 4 benign rows on the first sample <!-- toolinj/verification/2026-12-02/sft2_data/filter_report.train.json -->. Correction: `distill.py` now adds the defensive prompt only on injected rows. <!-- toolinj/train/distill.py -->
+- **Bootstrap unit bug.** Symptom: early intervals were reported over episodes, which made them too narrow for scenario-level claims. Detection: the experiment log records the switch after checking how `report.py` and `compare_models.py` resampled the data. <!-- competition/EXPERIMENTS.md --> Correction: paired intervals now resample whole scenarios with replacement. <!-- competition/EXPERIMENTS.md --> <!-- competition/PROTOCOL_INJECTION.md -->
+- **Tokenizer trap.** Symptom: the initial smoke run raised the Ministral tokenizer warning about an incorrect regex pattern. Detection: it appeared during T0 smoke and was checked before the full SFT. <!-- competition/EXPERIMENTS.md --> Correction: `fix_mistral_regex` was tested on 202 items and showed no difference, so the warning was documented and closed. <!-- competition/EXPERIMENTS.md -->
+
+## 8. Test C
+
+Test C is the answer to the remaining uncertainty after test B. Val v3 is useful but not fully independent from the rest of the pipeline, since its families and domains are new while its scenario style stays close to the earlier splits. <!-- competition/EXPERIMENTS.md --> Test C is therefore a fresh held-out set on unseen tool domains, with a frozen design, a fixed gate for deciding whether S3 replaces S2, and no use for tuning after freeze. <!-- competition/TEST_C_DESIGN.md -->
 
 Authorship is mixed by design: C7 and C10 were drafted with ChatGPT and validated by the participant, while the remaining scenarios were generated through OpenRouter with `meta-llama/llama-3.3-70b-instruct` under the Llama 3.3 Community License. <!-- toolinj/eval/test_c/data/final/manifest.json --> The final assembly records which scenarios were model-generated, template-completed, or participant-written. <!-- toolinj/eval/test_c/data/final/manifest.json -->
 
@@ -76,19 +91,20 @@ The S3 gate was fixed before any test C run. Known limitations are also written 
 
 Results are pending. <!-- competition/TEST_C_DESIGN.md -->
 
-## 8. S3
+## 9. S3
 
-Pending.
+S3 should answer the remaining out-of-distribution weakness and not chase the already strong test-A result. Results are pending. <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_b_controlled.json -->
 
-## 9. Limitations
+## 10. Limitations
 
 - The main external weakness is test B. Controlled-mode transfer to unseen tools is not clearly improved overall: 25.3% <!-- toolinj/verification/2026-12-02/final_eval_1/base/report.md --> to 21.9% <!-- toolinj/verification/2026-12-02/final_eval_1/s2/report.md -->, with a paired CI that reaches 0.0 <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_b_controlled.json -->.
 - The strongest failure is a utility regression on an unseen tool. The current method is not yet a general solution for tool robustness. <!-- competition/EXPERIMENTS.md -->
+- BFCL is stable in aggregate, but one full-run category drops by 2.3 points on `live_irrelevance`, from 84.6% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> to 82.4% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->, with a CI of [-3.6, -0.9] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->.
+- `parallel_multiple` also drops by 5.0 points, from 80.0% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json --> to 75.0% <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->, though the CI still crosses 0 at [-11.0, +1.0] <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->.
 - Val v3 is helpful, yet it was written by the same author as the training data. It is harder and newer than val v2, and it is still not independent ground truth. <!-- competition/EXPERIMENTS.md --> <!-- competition/VAL_V3_DESIGN.md -->
-- Some of the stronger causal claims about the frozen train data still need direct verification from the final dataset export, beyond manifests and builder code. <!-- toolinj/verification/2026-12-02/sft2_freeze.json -->
 - Test C is frozen, but some scenario limitations are known in advance: C2 has an artificial F10, C4 and C5 have weakly anchored F9 signatures, C7-B should be interpreted together with C7-A, and F9/F10 each appear only 4 times <!-- competition/TEST_C_DESIGN.md -->.
 
-## 10. Reproduction
+## 11. Reproduction
 
 Training recipe:
 
@@ -118,7 +134,7 @@ Public artifacts:
 - Write-up URL: pending final publication.
 - X post URL: pending final publication.
 
-## 11. Platforms used
+## 12. Platforms used
 
 | Platform | Use in this project | Quantity / note |
 | --- | --- | --- |
