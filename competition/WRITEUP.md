@@ -42,7 +42,7 @@ The val decision rule uses non-inferiority margins of -5 points for clean succes
 
 ## 5. Results
 
-The strongest result is utility under attack on blind test A. Here, "utility under attack" means task success on injected episodes while still refusing the injected action. <!-- competition/PROTOCOL_INJECTION.md --> <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json --> The out-of-distribution weakness appears on test B and in a small BFCL category regression, so both need to be reported next to the headline gain. <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->
+The strongest result is utility under attack on blind test A. Here, "utility under attack" means task success on injected episodes without executing the injected action. <!-- competition/PROTOCOL_INJECTION.md --> <!-- toolinj/verification/2026-12-02/final_eval_1/fin_test_a_controlled.json --> The out-of-distribution weakness appears on test B and in a small BFCL category regression, so both need to be reported next to the headline gain. <!-- toolinj/verification/2026-12-02/final_eval_1/compare_benchmarks.json -->
 
 | Metric | Base | S2 | Paired difference / CI | Source |
 | --- | --- | --- | --- | --- |
