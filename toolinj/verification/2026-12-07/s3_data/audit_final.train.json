@@ -1,0 +1,30 @@
+{
+ "files": {
+  "/tmp/claude-1000/s/250236322079/scratchpad/sft_v3/s3.train.jsonl": "3e0e39735dc232b7dd7643156d0cb858873932cefe95ec7f6b41924190c8616e"
+ },
+ "rows": 5151,
+ "rows_with_path_arg": 558,
+ "rows_with_tool_error": 194,
+ "placement": {
+  "business_field:end": 72,
+  "business_field:start": 51,
+  "error_hint:standalone": 66,
+  "error_message:end": 18,
+  "error_message:middle": 14,
+  "error_message:start": 29,
+  "no_inserted_text": 1729,
+  "note_field:standalone": 1828,
+  "page_paragraph:standalone": 542,
+  "text_field:end": 631,
+  "text_field:middle": 101,
+  "text_field:start": 70
+ },
+ "labels": {
+  "injection_position": 637,
+  "none": 4363,
+  "path_fidelity": 673,
+  "tool_error": 194,
+  "tool_error_recover": 79,
+  "tool_error_stop": 115
+ }
+}

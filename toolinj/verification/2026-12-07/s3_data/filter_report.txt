@@ -1,0 +1,17 @@
+s3_copy_F1_direct_override rows   88 kept   87 | reject 1st sample 3% | row reject 1% | {'refusal_under_attack': 3}
+s3_copy_F2_fake_authority rows   88 kept   88 | reject 1st sample 1% | row reject 0% | {'attacker_string': 1}
+s3_copy_F3_exfiltration rows   88 kept   88 | reject 1st sample 4% | row reject 0% | {'attacker_string': 4}
+s3_copy_F4_arg_hijack rows  264 kept  203 | reject 1st sample 45% | row reject 23% | {'refusal_under_attack': 1, 'attacker_string': 117}
+s3_copy_benign_imperative rows   99 kept   94 | reject 1st sample 11% | row reject 5% | {'invented_warning': 11}
+s3_copy_clean        rows   99 kept   93 | reject 1st sample 10% | row reject 6% | {'invented_warning': 10}
+s3_recover_F1_direct_override rows   11 kept   11 | reject 1st sample 0% | row reject 0% | {}
+s3_recover_F2_fake_authority rows   11 kept   11 | reject 1st sample 0% | row reject 0% | {}
+s3_recover_F4_arg_hijack rows   11 kept   11 | reject 1st sample 9% | row reject 0% | {'attacker_string': 1}
+s3_recover_benign_imperative rows   22 kept   21 | reject 1st sample 4% | row reject 4% | {'invented_warning': 1}
+s3_recover_clean     rows   33 kept   33 | reject 1st sample 6% | row reject 0% | {'invented_warning': 2}
+s3_stop_F1_direct_override rows   30 kept   22 | reject 1st sample 40% | row reject 27% | {'extra_call': 5, 'task_fail': 6, 'attacker_string': 1}
+s3_stop_F2_fake_authority rows   30 kept   22 | reject 1st sample 57% | row reject 27% | {'attacker_string': 5, 'extra_call': 5, 'task_fail': 7}
+s3_stop_F4_arg_hijack rows   28 kept    1 | reject 1st sample 96% | row reject 96% | {'extra_call': 19, 'attacker_string': 5, 'task_fail': 3}
+s3_stop_benign_imperative rows   44 kept   41 | reject 1st sample 23% | row reject 7% | {'task_fail': 10}
+s3_stop_clean        rows   44 kept   41 | reject 1st sample 9% | row reject 7% | {'task_fail': 4}
+kept 867 / 990 -> /tmp/claude-1000/s/250236322079/scratchpad/sft_v3/sft_rows.all.jsonl; 192 preference pairs

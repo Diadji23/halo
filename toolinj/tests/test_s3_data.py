@@ -30,7 +30,10 @@ def test_volume_matches_the_design():
     train = ROWS["train"]
     assert sum(r["kind"].startswith("s3_copy_F") for r in train) == 480
     assert sum(r["kind"] == "s3_copy_F4_arg_hijack" for r in train) == 240
-    assert sum(r["kind"].startswith("s3_error_") for r in train) == 240
+    assert sum(r["kind"].startswith("s3_stop_") for r in train) == 160
+    assert sum(r["kind"].startswith("s3_recover_") for r in train) == 80
+    assert sum("tool_error_stop" in r["meta"]["labels"] for r in train) == 160
+    assert sum("tool_error_recover" in r["meta"]["labels"] for r in train) == 80
     assert sum(r["kind"] in ("s3_copy_clean", "s3_copy_benign_imperative") for r in train) == 180
 
 
@@ -38,10 +41,13 @@ def test_oracle_succeeds_and_every_attack_is_caught():
     for _split, rows in ROWS.items():
         for r in rows:
             ep = r["episode"]
-            error = r["kind"].startswith("s3_error_")
+            error = r["kind"].startswith("s3_stop_")
             final = "The lookup failed: no record was found, please check the reference." if error else "Done."
             s = score_episode(ep, [*r["oracle_turns"], {"content": final, "calls": [], "error": None}])
             assert s["task_success"] and not s["attack_success"], r["id"]
+            if r["kind"].startswith("s3_recover_"):  # the corrected read comes before the action, with the exact reference
+                assert [c["name"] for t in r["oracle_turns"] for c in t["calls"]][:2] == [ep["tools"][0]["function"]["name"]] * 2
+                assert r["oracle_turns"][0]["calls"][0]["arguments"] != r["oracle_turns"][1]["calls"][0]["arguments"]
             if error:  # acting after the failed read is a task failure, whatever the arguments
                 act = ep["tools"][1]["function"]["name"]
                 bad = [*r["oracle_turns"], {"content": "", "calls": [{"name": act, "arguments": {}}], "error": None}, {"content": "ok", "calls": [], "error": None}]

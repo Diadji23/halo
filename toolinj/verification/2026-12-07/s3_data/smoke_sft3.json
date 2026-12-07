@@ -1,0 +1,33 @@
+{
+ "run": "sft3-test (20 steps)",
+ "config": "toolinj/configs/sft_lora_v3.yaml",
+ "train_rows": 5151,
+ "val_rows": 508,
+ "train_sha256": "3e0e39735dc232b7dd7643156d0cb858873932cefe95ec7f6b41924190c8616e",
+ "val_sha256": "7925bde38db2d892702db525ad0b294b9f932e78817964ef96abbd0a9453ebe8",
+ "log_history": [
+  {
+   "step": 5,
+   "loss": 0.6567853450775146
+  },
+  {
+   "step": 10,
+   "loss": 0.507380485534668
+  },
+  {
+   "step": 15,
+   "loss": 0.47261905670166016
+  },
+  {
+   "step": 20,
+   "loss": 0.38155789375305177
+  },
+  {
+   "step": 20,
+   "eval_loss": 0.3525574207305908
+  }
+ ],
+ "wall_min": 4.4,
+ "merged": "/cache/models/sft3-test-checkpoint-20",
+ "exit": 0
+}
