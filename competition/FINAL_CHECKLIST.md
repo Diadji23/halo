@@ -13,3 +13,8 @@
       adapter `Diadji25/ministral-3-8b-toolinj-s2-lora` (separate repos, minimal model cards; shard, adapter and tokenizer
       SHA-256 checked against `sft2_freeze.json` before upload).
 - [ ] Decide at submission whether to switch the two S2 model repos to public (not done; user's decision).
+- [x] S3 LoRA adapter published on 7 Dec as PRIVATE HF model repo `Diadji25/ministral-3-8b-toolinj-s3-lora` (minimal
+      model card; adapter SHA-256 a96c3832… matches the training output).
+- [ ] S3 merged model `Diadji25/ministral-3-8b-toolinj-s3-merged` (PRIVATE): upload in progress on 7 Dec; the 13 local
+      files were checked against `toolinj/verification/2026-12-07/sft3/checkpoint_hashes.json` before upload.
+- [ ] Decide at submission whether to switch the S3 model repos to public (user's decision). S2 repos stay published.
