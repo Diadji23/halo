@@ -15,8 +15,9 @@
 - [ ] Decide at submission whether to switch the two S2 model repos to public (not done; user's decision).
 - [x] S3 LoRA adapter published on 7 Dec as PRIVATE HF model repo `Diadji25/ministral-3-8b-toolinj-s3-lora` (minimal
       model card; adapter SHA-256 a96c3832… matches the training output).
-- [ ] S3 merged model `Diadji25/ministral-3-8b-toolinj-s3-merged` (PRIVATE): upload in progress on 7 Dec; the 13 local
-      files were checked against `toolinj/verification/2026-12-07/sft3/checkpoint_hashes.json` before upload.
+- [x] S3 merged model published on 7 Dec as PRIVATE HF model repo `Diadji25/ministral-3-8b-toolinj-s3-merged`: the 4
+      shards, tokenizer and configs (11 files) re-read on HF match `toolinj/verification/2026-12-07/sft3/checkpoint_hashes.json`
+      (SHA-256 and size); model card with the recipe values of `sft_lora_v3.yaml`.
 - [ ] Decide at submission whether to switch the S3 model repos to public (user's decision). S2 repos stay published.
 - [x] Model cards checked on 7 Dec against the versioned configs (`sft_lora_v2.yaml`, `sft_lora_v3.yaml`): the S2
       adapter card said "r 8 / alpha 16", corrected to r 16 / alpha 32; all four cards now list the recipe values and
