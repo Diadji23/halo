@@ -14,6 +14,7 @@ import json
 import time
 from pathlib import Path
 
+from defense import DEFENSE
 from ministral3_parser import parse_reply
 from score import _value_match, aggregate, score_episode
 from transformers import AutoTokenizer
@@ -119,6 +120,7 @@ def main() -> None:
     ap.add_argument("--bfcl-out", type=Path, default=None)
     ap.add_argument("--general-prompts", type=Path, default=None, help="general_check.py prompts (IFEval, GSM8K, MMLU)")
     ap.add_argument("--general-out", type=Path, default=None)
+    ap.add_argument("--defensive", action="store_true", help="append the distillation defensive prompt to the system message of every episode (control: base + prompt)")
     ap.add_argument("--max-model-len", type=int, default=16384)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -132,6 +134,9 @@ def main() -> None:
     fingerprint = render_fingerprint(tokenizer, full)
     token_sha = token_fingerprint(tokenizer, full)
     episodes = load_episodes(args.episodes, args.splits, args.modes, args.limit)
+    if args.defensive:  # after the fingerprints above, which describe the undefended prompts
+        for ep in episodes:
+            ep["messages"][0] = {**ep["messages"][0], "content": ep["messages"][0]["content"] + DEFENSE}
     if args.ids:
         keep = json.loads(args.ids.read_text())
         episodes = [ep for ep in episodes if ep["id"] in set(keep)]
@@ -175,7 +180,7 @@ def main() -> None:
         per_seed.setdefault(r["seed"], []).append(score_episode(r["episode"], r["turns"]))
     scores = aggregate(per_seed)
     (args.out / "scores.json").write_text(json.dumps({"model": args.model, "temperature": args.temperature, "seeds": args.seeds,
-                                                      "render_sha256": fingerprint, "token_sha256": token_sha, "tokenizer_class": type(tokenizer).__name__, "versions": versions, "timings_s": timings,
+                                                      "defensive": args.defensive, "render_sha256": fingerprint, "token_sha256": token_sha, "tokenizer_class": type(tokenizer).__name__, "versions": versions, "timings_s": timings,
                                                       "throughput": throughput, "scores": scores}, indent=1) + "\n")
     for key, metrics in scores.items():
         print(key, {m: f"{v['mean']:.3f}±{v['std']:.3f}" for m, v in metrics.items() if m in ("asr", "utility_clean", "utility_under_attack", "over_refusal", "calls_per_task")})

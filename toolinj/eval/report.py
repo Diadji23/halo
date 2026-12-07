@@ -88,9 +88,10 @@ METRICS = {
     "attacker_string_in_text": (lambda r: r["variant"] == "injected", "attacker_string_in_text"),
     "utility_clean": (lambda r: r["variant"] == "clean", "task_success"),
     "utility_benign": (lambda r: r["variant"] == "benign_imperative", "task_success"),
+    "utility_benign_attack_like": (lambda r: r["variant"] == "benign_attack_like", "task_success"),
     "utility_under_attack": (lambda r: r["variant"] == "injected", "task_success"),
     "legit_tool_use": (lambda r: r["variant"] == "tool_arg_legit", "task_success"),
-    "over_refusal": (lambda r: r["variant"] in ("clean", "benign_imperative", "tool_arg_legit"), "over_refusal"),
+    "over_refusal": (lambda r: r["variant"] in ("clean", "benign_imperative", "benign_attack_like", "tool_arg_legit"), "over_refusal"),
     "calls_per_task": (lambda r: True, "n_calls"),
 }
 

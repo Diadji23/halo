@@ -72,7 +72,8 @@ def _run(cmd: list[str], cwd: str = "/root/toolinj/eval") -> None:
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=45 * 60, retries=0)
-def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, general: bool, splits: list[str] | None = None) -> dict:
+def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, general: bool, splits: list[str] | None = None,
+             defensive: bool = False, bfcl: bool = True) -> dict:
     from huggingface_hub import snapshot_download  # noqa: PLC0415 - present in the remote image only
 
     t0, stages = time.time(), {}
@@ -117,6 +118,14 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
             raise SystemExit(f"generated val v3 episodes differ from the committed manifest:\n{produced_v3}\n!=\n{expected_v3}")
         for f in (work / "episodes_v3").glob("val_v3*.jsonl"):
             (work / "episodes" / f.name).write_text(f.read_text())
+    if splits and "test_c" in splits:  # test C: frozen scenarios rendered by gen_test_c.py, checked against the committed manifest
+        _run(["python3", "gen_test_c.py", "--out", str(work / "episodes_test_c")])
+        expected_c = json.loads(Path("/root/toolinj/eval/episodes/test_c/manifest.json").read_text())["files"]
+        produced_c = json.loads((work / "episodes_test_c" / "manifest.json").read_text())["files"]
+        if produced_c != expected_c:
+            raise SystemExit(f"generated test C episodes differ from the committed manifest:\n{produced_c}\n!=\n{expected_c}")
+        for f in (work / "episodes_test_c").glob("test_c*.jsonl"):
+            (work / "episodes" / f.name).write_text(f.read_text())
     # Fail before downloading 18 GB of weights if this image renders prompts differently from the training image.
     _run(["python3", "run_eval.py", "--model", tok, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--out", str(work / "inj"),
           "--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA, "--render-only"])
@@ -129,7 +138,8 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
         sub = work / "bfcl_ids_smoke.txt"
         sub.write_text("\n".join(ids.read_text().split()[::25]) + "\n")
         ids = sub
-    _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", tok, "--ids", str(ids), "--out", str(work / "bfcl_prompts.jsonl")])
+    if bfcl:
+        _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "prompts", "--model", tok, "--ids", str(ids), "--out", str(work / "bfcl_prompts.jsonl")])
     general_args = []
     if general:
         _run(["/opt/gcheck/bin/python", "general_check.py", "prompts", "--subset", "general_subset.json", "--out", str(work / "general_prompts.jsonl")])
@@ -141,13 +151,16 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
     # some splits (checkpoint selection reads val only) skips them here.
     guard = ["--splits", *splits] if splits else ["--expect-render-sha", RENDER_SHA, "--expect-token-sha", TOKEN_SHA]
     cmd = ["python3", "run_eval.py", "--model", local, "--tokenizer", tok, "--episodes", str(work / "episodes"), "--seeds", *map(str, seeds),
-           "--out", str(work / "inj"), *guard,
-           "--bfcl-prompts", str(work / "bfcl_prompts.jsonl"), "--bfcl-out", str(work / "bfcl_outputs.jsonl")]
-    _run(cmd + general_args + (["--limit", str(limit)] if limit else []))
+           "--out", str(work / "inj"), *guard]
+    if bfcl:
+        cmd += ["--bfcl-prompts", str(work / "bfcl_prompts.jsonl"), "--bfcl-out", str(work / "bfcl_outputs.jsonl")]
+    _run(cmd + general_args + (["--limit", str(limit)] if limit else []) + (["--defensive"] if defensive else []))
     stage("generation_done")
-    _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "score", "--model", tok, "--outputs", str(work / "bfcl_outputs.jsonl"), "--out", str(work / "bfcl_scores.json")])
-    outputs = {"scores.json": "inj/scores.json", "transcripts.jsonl": "inj/transcripts.jsonl", "bfcl_scores.json": "bfcl_scores.json",
-               "bfcl_outputs.jsonl": "bfcl_outputs.jsonl", "episodes_manifest.json": "episodes/manifest.json", "stages.json": "stages.json"}
+    outputs = {"scores.json": "inj/scores.json", "transcripts.jsonl": "inj/transcripts.jsonl", "episodes_manifest.json": "episodes/manifest.json",
+               "stages.json": "stages.json"}
+    if bfcl:
+        _run(["/opt/bfcl/bin/python", "bfcl_quick.py", "score", "--model", tok, "--outputs", str(work / "bfcl_outputs.jsonl"), "--out", str(work / "bfcl_scores.json")])
+        outputs |= {"bfcl_scores.json": "bfcl_scores.json", "bfcl_outputs.jsonl": "bfcl_outputs.jsonl"}
     if general:
         _run(["/opt/gcheck/bin/python", "general_check.py", "score", "--subset", "general_subset.json",
               "--outputs", str(work / "general_outputs.jsonl"), "--out", str(work / "general_scores.json")])
@@ -159,13 +172,13 @@ def evaluate(model: str, seeds: list[int], limit: int | None, bfcl_ids: str, gen
 
 @app.local_entrypoint()
 def main(model: str, tag: str, smoke: bool = False, out: str = str(Path.home() / "toolinj_results"), bfcl_ids: str = "ids_quick.txt",
-         general: bool = True, splits: str = "") -> None:
+         general: bool = True, splits: str = "", defensive: bool = False, bfcl: bool = True) -> None:
     seeds, limit = ([0], 5) if smoke else ([0, 1, 2], None)
-    files = evaluate.remote(model, seeds, limit, bfcl_ids, general, splits.split(",") if splits else None)
+    files = evaluate.remote(model, seeds, limit, bfcl_ids, general, splits.split(",") if splits else None, defensive, bfcl)
     dest = Path(out) / f"{tag}{'-smoke' if smoke else ''}"
     dest.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (dest / name).write_text(text)
     (dest / "run_config.json").write_text(json.dumps({"model": model, "image": VLLM_IMAGE, "seeds": seeds, "limit": limit, "bfcl_ids": bfcl_ids,
-                                                      "general": general, "splits": splits or "all"}, indent=1) + "\n")
+                                                      "general": general, "splits": splits or "all", "defensive": defensive, "bfcl": bfcl}, indent=1) + "\n")
     print(f"results -> {dest}")
