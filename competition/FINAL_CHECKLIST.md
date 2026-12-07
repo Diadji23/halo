@@ -18,3 +18,6 @@
 - [ ] S3 merged model `Diadji25/ministral-3-8b-toolinj-s3-merged` (PRIVATE): upload in progress on 7 Dec; the 13 local
       files were checked against `toolinj/verification/2026-12-07/sft3/checkpoint_hashes.json` before upload.
 - [ ] Decide at submission whether to switch the S3 model repos to public (user's decision). S2 repos stay published.
+- [x] Model cards checked on 7 Dec against the versioned configs (`sft_lora_v2.yaml`, `sft_lora_v3.yaml`): the S2
+      adapter card said "r 8 / alpha 16", corrected to r 16 / alpha 32; all four cards now list the recipe values and
+      the S2 cards say S2 was superseded by S3. README files only; weight hashes on HF unchanged (re-read after update).
