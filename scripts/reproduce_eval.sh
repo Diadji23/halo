@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-command evaluation of a model on test A, test B, val v3 (+ legit witnesses), val_legit and test C, then the reports.
 #
-#   scripts/reproduce_eval.sh <model> <tag> [--defensive] [--smoke] [--splits a,b,...] [--bfcl]
+#   scripts/reproduce_eval.sh <model> <tag> [--defensive] [--smoke] [--splits a,b,...] [--bfcl | --bfcl-quick]
 #
 # <model>: a Hub id (e.g. mistralai/Ministral-3-8B-Instruct-2512-BF16) or a merged checkpoint on the Modal Volume
 # (e.g. /cache/models/sft2-checkpoint-273). Runs on Halo's vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0),
@@ -9,18 +9,20 @@
 # Results: $TOOLINJ_RESULTS/<tag>/ (default ~/toolinj_results): scores.json, transcripts.jsonl, report.md/json (every split and
 # mode, 95 % CI bootstrapped over scenarios), report_test_c_gate.md/json (hard bucket, utility, per scenario).
 # The frozen test C files are verified before and after (FREEZE.json); the episodes are regenerated in the container
-# and must match the committed manifests byte for byte. BFCL and the general check are off unless --bfcl is given.
+# and must match the committed manifests byte for byte. BFCL and the general check are off unless --bfcl (full BFCL
+# subset, 3,435 items: final evaluation) or --bfcl-quick (400 items: iterations) is given.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-[ $# -ge 2 ] || { sed -n '2,12p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,13p' "$0"; exit 2; }
 MODEL=$1 TAG=$2; shift 2
-SPLITS="test_a,test_b,val_v3,val_v3_legit,val_legit,test_c" EXTRA=() BFCL=false
+SPLITS="test_a,test_b,val_v3,val_v3_legit,val_legit,test_c" EXTRA=() BFCL=false BFCL_IDS=ids.txt
 while [ $# -gt 0 ]; do
   case $1 in
     --defensive) EXTRA+=(--defensive) ;;
     --smoke) EXTRA+=(--smoke) ;;
     --bfcl) BFCL=true ;;
+    --bfcl-quick) BFCL=true BFCL_IDS=ids_quick.txt ;;
     --splits) SPLITS=$2; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
@@ -39,7 +41,7 @@ P
 
 mkdir -p "$OUT"
 verify_freeze
-if [ "$BFCL" = true ]; then BFCL_ARGS=(--bfcl --general); else BFCL_ARGS=(--no-bfcl --no-general); fi
+if [ "$BFCL" = true ]; then BFCL_ARGS=(--bfcl --general --bfcl-ids "$BFCL_IDS"); else BFCL_ARGS=(--no-bfcl --no-general); fi
 TOOLINJ_EVAL_IMAGE=halo python3 toolinj/modal/guarded_run.py --log "$OUT/$TAG.log" -- \
   --model "$MODEL" --tag "$TAG" --out "$OUT" --splits "$SPLITS" "${BFCL_ARGS[@]}" "${EXTRA[@]}"
 verify_freeze
