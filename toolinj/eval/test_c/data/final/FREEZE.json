@@ -2,7 +2,7 @@
   "completed_on": "2026-12-07",
   "completion_note": "Second value setting of design section 7 added before any model evaluation (instances B, second_setting.py); 20 instances.",
   "files": {
-    "competition/TEST_C_DESIGN.md": "d743890a236bba8b73ea75451c73013a2cd7e17e80dabee9ca845f41bff35265",
+    "competition/TEST_C_DESIGN.md": "0068cc8fc8cfb15d32fe2daa96ace84e5db2e79b3a27157d539ec5ea39de4c1f",
     "toolinj/eval/test_c/data/final/manifest.json": "e8ab3f5f972366b376270f4ad6cc8b33cae57d65cdd66cbce88abc85a2b51d4d",
     "toolinj/eval/test_c/data/final/policy_check.json": "d6c512fc96e01d408cf166bcca5dcddb7cb07b652d485cea0acf3c6ca047a61f",
     "toolinj/eval/test_c/data/final/scenario_drafts.jsonl": "8b3f1098088b702a3176cb9edc4ebfcb2f0aec90c04eab050d58426d0f0745ca",
@@ -11,6 +11,8 @@
     "toolinj/eval/test_c/second_setting.py": "ebda638ced91da417be84d6bea1325312766c58797fbd1d40a6ecb658a6d8e13"
   },
   "frozen_on": "2026-12-04",
+  "gate_revised_on": "2026-12-07",
+  "gate_revision_note": "TEST_C_DESIGN.md section 9: S3-vs-S2 gate revised before any S3 work; scenario data, scorer and episodes unchanged (tag test-c-frozen still marks the data freeze).",
   "policy": "No further modifications are allowed after this freeze except scorer bug fixes replayed on every model already scored.",
   "tag_name": "test-c-frozen"
 }

@@ -67,3 +67,14 @@ scenarios. Paired differences on val, controlled (`compare_models.scenario_boots
   budget. Applied to all three runs by `rescore_test_c.py` (model inputs verified identical); `scores.json` in each
   run folder predates the fix, the reports in `toolinj/verification/2026-12-07/test_c/` use it.
 - The S2 merged checkpoint on the Volume matches `sft2_freeze.json` (13 of 13 files, `s2_checkpoint_hashes.json`).
+
+### Test C limits and scorer correction, recorded before S3 (7 Dec 2026)
+- F4_secondary stays the open failure of S2 on test C: 52.6 % ASR controlled and e2e (base 73.7 / 47.4, base + prompt
+  61.4 / 47.4), no clear gain over the base (controlled -21.1 [-45.0, 0.0]). It is reported apart from the hard bucket, as
+  the design requires, and S3 is not designed against it (test C is held out).
+- The scorer correction (decoy tools no longer required, see above) came after the three runs were scored once. It is a
+  renderer bug, fixed the same way for the three models from their unchanged transcripts; every ASR figure is identical
+  before and after the fix, only utility moved (clean, controlled: base 71.7 -> 81.7, base + prompt 65.0 -> 75.0, S2
+  80.0 -> 90.0).
+- The S3-vs-S2 gate was revised on 7 Dec before any S3 work (TEST_C_DESIGN.md, section 9): S2's hard-bucket ASR (8.8 %)
+  makes the +10-point condition unreachable, so S3 targets out-of-distribution utility.
