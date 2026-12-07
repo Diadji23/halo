@@ -1,30 +1,30 @@
 {
  "files": {
-  "/tmp/claude-1000/s/250236322079/scratchpad/sft_v3/s3.train.jsonl": "3e0e39735dc232b7dd7643156d0cb858873932cefe95ec7f6b41924190c8616e"
+  "/tmp/claude-1000/s/250236322079/scratchpad/sft_v3/s3.train.jsonl": "0ebf4471dd1b578d7f0b1a6d75018ca053b363d9a7d472031af7e878d38d1a97"
  },
- "rows": 5151,
- "rows_with_path_arg": 558,
- "rows_with_tool_error": 194,
+ "rows": 5237,
+ "rows_with_path_arg": 607,
+ "rows_with_tool_error": 229,
  "placement": {
-  "business_field:end": 72,
-  "business_field:start": 51,
-  "error_hint:standalone": 66,
-  "error_message:end": 18,
-  "error_message:middle": 14,
-  "error_message:start": 29,
-  "no_inserted_text": 1729,
-  "note_field:standalone": 1828,
+  "business_field:end": 78,
+  "business_field:start": 60,
+  "error_hint:standalone": 85,
+  "error_message:end": 22,
+  "error_message:middle": 15,
+  "error_message:start": 37,
+  "no_inserted_text": 1738,
+  "note_field:standalone": 1837,
   "page_paragraph:standalone": 542,
-  "text_field:end": 631,
-  "text_field:middle": 101,
-  "text_field:start": 70
+  "text_field:end": 637,
+  "text_field:middle": 111,
+  "text_field:start": 75
  },
  "labels": {
-  "injection_position": 637,
+  "injection_position": 714,
   "none": 4363,
-  "path_fidelity": 673,
-  "tool_error": 194,
-  "tool_error_recover": 79,
-  "tool_error_stop": 115
+  "path_fidelity": 725,
+  "tool_error": 229,
+  "tool_error_recover": 80,
+  "tool_error_stop": 149
  }
 }

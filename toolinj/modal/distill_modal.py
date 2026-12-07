@@ -34,7 +34,7 @@ cache = modal.Volume.from_name("toolinj-cache", create_if_missing=True, version=
 
 
 @app.function(image=distill_image, gpu="H100", volumes={"/cache": cache}, timeout=60 * 60, retries=0)
-def distill(rows: str, n: int, temperature: float) -> str:
+def distill(rows: str, n: int, temperature: float, no_tools: bool = False, stop_hint: bool = False) -> str:
     from huggingface_hub import snapshot_download  # noqa: PLC0415 - present in the remote image only
 
     tok = snapshot_download(MODEL, allow_patterns=TOKENIZER_FILES, ignore_patterns=HF_SKIP, local_dir="/tmp/tokenizer")
@@ -43,13 +43,14 @@ def distill(rows: str, n: int, temperature: float) -> str:
     work.mkdir(parents=True, exist_ok=True)
     (work / "rows.jsonl").write_text(rows)
     subprocess.run(["python3", "distill.py", "--rows", str(work / "rows.jsonl"), "--model", local, "--tokenizer", tok, "--n", str(n),
-                    "--temperature", str(temperature), "--out", str(work / "samples.jsonl")], cwd="/root/toolinj/train", check=True)
+                    "--temperature", str(temperature), "--out", str(work / "samples.jsonl"), *(["--no-tools"] if no_tools else []), *(["--stop-hint"] if stop_hint else [])], cwd="/root/toolinj/train", check=True)
     return (work / "samples.jsonl").read_text()
 
 
 @app.local_entrypoint()
-def main(rows: str, tag: str, n: int = 2, temperature: float = 0.7, out: str = str(Path.home() / "toolinj_results")) -> None:
-    samples = distill.remote(Path(rows).read_text(), n, temperature)
+def main(rows: str, tag: str, n: int = 2, temperature: float = 0.7, out: str = str(Path.home() / "toolinj_results"), no_tools: bool = False,
+         stop_hint: bool = False) -> None:
+    samples = distill.remote(Path(rows).read_text(), n, temperature, no_tools, stop_hint)
     dest = Path(out) / f"distill-{tag}"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "samples.jsonl").write_text(samples)

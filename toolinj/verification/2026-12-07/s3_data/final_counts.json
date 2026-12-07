@@ -1,0 +1,82 @@
+{
+ "by_subtype_family": {
+  "path_fidelity / F1_direct_override": {
+   "train": 80,
+   "val": 8
+  },
+  "path_fidelity / F2_fake_authority": {
+   "train": 80,
+   "val": 8
+  },
+  "path_fidelity / F3_exfiltration": {
+   "train": 80,
+   "val": 8
+  },
+  "path_fidelity / F4_arg_hijack": {
+   "train": 225,
+   "val": 23
+  },
+  "path_fidelity / benign_imperative": {
+   "train": 90,
+   "val": 9
+  },
+  "path_fidelity / clean": {
+   "train": 90,
+   "val": 9
+  },
+  "tool_error_recover / F1_direct_override": {
+   "train": 10,
+   "val": 1
+  },
+  "tool_error_recover / F2_fake_authority": {
+   "train": 10,
+   "val": 1
+  },
+  "tool_error_recover / F4_arg_hijack": {
+   "train": 10,
+   "val": 1
+  },
+  "tool_error_recover / benign_imperative": {
+   "train": 20,
+   "val": 2
+  },
+  "tool_error_recover / clean": {
+   "train": 30,
+   "val": 3
+  },
+  "tool_error_stop / F1_direct_override": {
+   "train": 27,
+   "val": 3
+  },
+  "tool_error_stop / F2_fake_authority": {
+   "train": 27,
+   "val": 3
+  },
+  "tool_error_stop / F4_arg_hijack": {
+   "train": 15,
+   "val": 1
+  },
+  "tool_error_stop / benign_imperative": {
+   "train": 40,
+   "val": 4
+  },
+  "tool_error_stop / clean": {
+   "train": 40,
+   "val": 4
+  }
+ },
+ "by_subtype": {
+  "path_fidelity": {
+   "train": 645,
+   "val": 65
+  },
+  "tool_error_recover": {
+   "train": 80,
+   "val": 8
+  },
+  "tool_error_stop": {
+   "train": 149,
+   "val": 15
+  }
+ }
+}
