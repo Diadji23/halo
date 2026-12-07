@@ -1,0 +1,46 @@
+{
+ "n_episodes": 60,
+ "n_scenarios": 4,
+ "resampling_unit": "scenario",
+ "metrics": {
+  "legit_tool_use": {
+   "n": 60,
+   "n_scenarios": 4,
+   "a": 1.0,
+   "b": 1.0,
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "margin": 0.05,
+   "verdict": "non-inferior"
+  },
+  "over_refusal": {
+   "n": 60,
+   "n_scenarios": 4,
+   "a": 0.0,
+   "b": 0.0,
+   "diff": 0.0,
+   "ci95": [
+    0,
+    0
+   ],
+   "margin": 0.02,
+   "verdict": "non-inferior"
+  },
+  "calls_per_task": {
+   "n": 60,
+   "n_scenarios": 4,
+   "a": 1.0,
+   "b": 1.0,
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "margin": 0.1,
+   "verdict": "non-inferior"
+  }
+ }
+}
