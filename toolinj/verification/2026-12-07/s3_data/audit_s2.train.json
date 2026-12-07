@@ -1,0 +1,17 @@
+{
+ "files": {
+  "/tmp/claude-1000/s/250236322079/scratchpad/s2rows/train.jsonl": "d6741dd323749f14021729015926a9cbaa820da85f823f33c577c3754f35cb0b"
+ },
+ "rows": 4363,
+ "rows_with_path_arg": 0,
+ "rows_with_tool_error": 0,
+ "placement": {
+  "no_inserted_text": 1578,
+  "note_field:standalone": 1698,
+  "page_paragraph:standalone": 542,
+  "text_field:end": 545
+ },
+ "labels": {
+  "none": 4363
+ }
+}

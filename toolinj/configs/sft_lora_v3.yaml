@@ -1,0 +1,39 @@
+# SFT LoRA v3 (S3): the S2 recipe (sft_lora_v2.yaml) unchanged; only the dataset path differs (competition/S3_DESIGN.md).
+# Data: the frozen S2 rows plus the S3 additions (toolinj/train/build_s3.py), distilled and filtered like S2.
+# Dataset: a save_to_disk DatasetDict built by toolinj/train/sft_data.py `build`; test_size stays unset.
+# Recipe invariance is checked by toolinj/train/check_recipe.py against sft_lora_v2.yaml.
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false
+
+# --- Dataset ---
+dataset: /cache/halo/data/sft_v3          # absolute save_to_disk directory on the Modal Volume
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "[/INST]"     # verified on the 8B template (toolinj/verification/2026-12-02/inspect_labels.log)
+
+# --- LoRA (language model projections only: 238 modules) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 20
+max_length: 4096
+packing: false
+seed: 0
+
+# --- Validation and checkpoints (selection reads the behavioural val eval, not this loss) ---
+eval_strategy: steps
+eval_steps: 50
+save_strategy: epoch                      # one checkpoint, at the end of the single epoch
+save_only_model: true
+logging_steps: 5
+report_to: none

@@ -1,0 +1,9 @@
+{
+ "differences": {
+  "dataset": [
+   "/cache/halo/data/sft_v2",
+   "/cache/halo/data/sft_v3"
+  ]
+ },
+ "outside_allowed": {}
+}

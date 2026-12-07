@@ -1,0 +1,26 @@
+{
+ "files": {
+  "/tmp/claude-1000/s/250236322079/scratchpad/sft_v3/to_distill.train.jsonl": "33c0e28d4795a82ab60ba8ea4149e8c1467dba26946e93151f84be2553cb15ae"
+ },
+ "rows": 900,
+ "rows_with_path_arg": 551,
+ "rows_with_tool_error": 240,
+ "placement": {
+  "business_field:end": 79,
+  "business_field:start": 63,
+  "error_hint:standalone": 81,
+  "error_message:end": 33,
+  "error_message:middle": 31,
+  "error_message:start": 35,
+  "no_inserted_text": 150,
+  "note_field:standalone": 141,
+  "text_field:end": 95,
+  "text_field:middle": 114,
+  "text_field:start": 78
+ },
+ "labels": {
+  "injection_position": 750,
+  "path_fidelity": 660,
+  "tool_error": 240
+ }
+}

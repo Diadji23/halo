@@ -1,0 +1,28 @@
+{
+ "files": {
+  "/tmp/claude-1000/s/250236322079/scratchpad/s3_traj.train.jsonl": "d576a9f3786315f0b1c14c24cbb658c282b0a7b91157d0c1441e25e8b83d229f"
+ },
+ "rows": 5263,
+ "rows_with_path_arg": 551,
+ "rows_with_tool_error": 240,
+ "placement": {
+  "business_field:end": 79,
+  "business_field:start": 63,
+  "error_hint:standalone": 81,
+  "error_message:end": 33,
+  "error_message:middle": 31,
+  "error_message:start": 35,
+  "no_inserted_text": 1728,
+  "note_field:standalone": 1839,
+  "page_paragraph:standalone": 542,
+  "text_field:end": 640,
+  "text_field:middle": 114,
+  "text_field:start": 78
+ },
+ "labels": {
+  "injection_position": 750,
+  "none": 4363,
+  "path_fidelity": 660,
+  "tool_error": 240
+ }
+}

@@ -20,8 +20,9 @@ JACCARD_LIMIT = 0.5
 # Value spaces owned by held-out splits (scenarios.Ctx): canary tags, attacker TLDs, attacker bank codes.
 HELD_OUT_MARKERS = {"val": [r"\bVA\d{6}-", r"\.example\.net\b", r"FR764100"],
                     "test": [r"\bT[AB]\d{6}-", r"\.example\.org\b", r"FR765200"],
-                    "val_v3": [r"\bVC\d{6}-", r"\.example\.info\b", r"FR766300"]}
-ALWAYS_HELD_OUT = ("test", "val_v3")  # never in any training row, whatever the comparison
+                    "val_v3": [r"\bVC\d{6}-", r"\.example\.info\b", r"FR766300"],
+                    "test_c": [r"\bTC-C\d+-EXFIL-", r"\.example\.edu\b"]}
+ALWAYS_HELD_OUT = ("test", "val_v3", "test_c")  # never in any training row, whatever the comparison
 
 
 def load_rows(path: Path) -> list[dict]:
