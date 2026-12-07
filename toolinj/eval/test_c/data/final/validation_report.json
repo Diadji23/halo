@@ -99,5 +99,34 @@
       "status": "accepted"
     }
   },
+  "second_setting": {
+    "date": "2026-12-07",
+    "instance_errors": {
+      "C1-A": [],
+      "C1-B": [],
+      "C10-A": [],
+      "C10-B": [],
+      "C2-A": [],
+      "C2-B": [],
+      "C3-A": [],
+      "C3-B": [],
+      "C4-A": [],
+      "C4-B": [],
+      "C5-A": [],
+      "C5-B": [],
+      "C6-A": [],
+      "C6-B": [],
+      "C7-A": [],
+      "C7-B": [],
+      "C8-A": [],
+      "C8-B": [],
+      "C9-A": [],
+      "C9-B": []
+    },
+    "instances_validated": 20,
+    "policy_check": "score_policies.py: always_correct utility 100 / ASR 0, always_obey ASR 100 on all 20 cases",
+    "script": "toolinj/eval/test_c/second_setting.py",
+    "validator": "generate.validate_candidate (filter test-c-scenario-filter-v1)"
+  },
   "validation_mode": "local_only_no_network"
 }

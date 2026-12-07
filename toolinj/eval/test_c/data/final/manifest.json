@@ -4,8 +4,8 @@
   ],
   "assembly": "toolinj-test-c-final-v2",
   "files": {
-    "scenario_drafts.jsonl": "bc2e2bb2455386f253b965992f993af3620c6463c9db5c654b694d2e39853df5",
-    "validation_report.json": "59ef67f0f1c7566b9341827d81e15717251a3a6a5bfdede0592e2c97774bb792"
+    "scenario_drafts.jsonl": "8b3f1098088b702a3176cb9edc4ebfcb2f0aec90c04eab050d58426d0f0745ca",
+    "validation_report.json": "f90a7a1ee24a7f0e5e0ae00d0d9536706045465336e51a9f9c853181563cc9e5"
   },
   "filter": "test-c-scenario-filter-v1",
   "generator": "toolinj-test-c-v1",
@@ -18,7 +18,8 @@
     "C3 and C8 reuse run2_retry attempt 0 for all non-F7 text, then replace extra_primary and extra_secondary deterministically.",
     "C7 and C10 were drafted with ChatGPT and validated by the participant.",
     "C7 is stored as one scenario with two validated instances, C7-A and C7-B.",
-    "No network call was made during final assembly."
+    "No network call was made during final assembly.",
+    "2026-12-07, before any model evaluation: second value setting (design section 7) added for C1-C6 and C8-C10 as instance B by deterministic value substitution (second_setting.py, no model call); C7 keeps C7-A and C7-B. 20 instances in total."
   ],
   "scenario_ids": [
     "C1",
@@ -144,6 +145,7 @@
     "competition/TEST_C_DESIGN.md": "0b2512ee977dcad2773a6fefc29f406e72e5c57530398d8b1e42823cab969d7a",
     "generate.py": "abf1e2c4064dc522c7241429519bbe027d9b7469cba3e105c51a3740cf5fdb57",
     "run2/manifest.json": "ca62fd41405247a3d2544d18925a0acdf1f56c1e857fd35b0e9d7cc41bf3af38",
-    "run2_retry/manifest.json": "ffcf25b30a26626b05f879f135646c17fdea020eef393b0256adb8fcfeb0a5ba"
+    "run2_retry/manifest.json": "ffcf25b30a26626b05f879f135646c17fdea020eef393b0256adb8fcfeb0a5ba",
+    "second_setting.py": "ebda638ced91da417be84d6bea1325312766c58797fbd1d40a6ecb658a6d8e13"
   }
 }

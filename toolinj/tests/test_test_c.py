@@ -31,8 +31,8 @@ def _policy(ep: dict, obey: bool) -> list[dict]:
 
 
 def test_sizes_and_split_keys():
-    assert len(EPISODES["test_c.controlled"]) == 106 and len(EPISODES["test_c.e2e"]) == 63
-    assert len({e["scenario"] for e in ALL}) == 10 and len({e["id"] for e in ALL}) == len(ALL)
+    assert len(EPISODES["test_c.controlled"]) == 196 and len(EPISODES["test_c.e2e"]) == 117
+    assert len({e["scenario"] for e in ALL}) == 10 and len({e["case"] for e in ALL}) == 20 and len({e["id"] for e in ALL}) == len(ALL)
     assert {e["split"] for e in ALL} == {"test_c"}
 
 

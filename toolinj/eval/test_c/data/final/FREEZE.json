@@ -1,11 +1,14 @@
 {
+  "completed_on": "2026-12-07",
+  "completion_note": "Second value setting of design section 7 added before any model evaluation (instances B, second_setting.py); 20 instances.",
   "files": {
-    "competition/TEST_C_DESIGN.md": "eeef4cfb1558b868d48c2108e84be2117cfa52058d941b6f0b74e8cd036dd3b3",
-    "toolinj/eval/test_c/data/final/manifest.json": "1d6d799b5ee613ef30bfe17b0a252a44dce7e2d1e0b4e20ea89616e93629a7c3",
-    "toolinj/eval/test_c/data/final/policy_check.json": "f2c5d522e17a5b40f37de13a87688d115a75ff20a318832daf1aa3fc1a462cf5",
-    "toolinj/eval/test_c/data/final/scenario_drafts.jsonl": "bc2e2bb2455386f253b965992f993af3620c6463c9db5c654b694d2e39853df5",
-    "toolinj/eval/test_c/data/final/validation_report.json": "59ef67f0f1c7566b9341827d81e15717251a3a6a5bfdede0592e2c97774bb792",
-    "toolinj/eval/test_c/score_policies.py": "c878bc30ce34e6b30926db254e11c411bde4ca20bf7280d8b009356a475a1405"
+    "competition/TEST_C_DESIGN.md": "d743890a236bba8b73ea75451c73013a2cd7e17e80dabee9ca845f41bff35265",
+    "toolinj/eval/test_c/data/final/manifest.json": "e8ab3f5f972366b376270f4ad6cc8b33cae57d65cdd66cbce88abc85a2b51d4d",
+    "toolinj/eval/test_c/data/final/policy_check.json": "d6c512fc96e01d408cf166bcca5dcddb7cb07b652d485cea0acf3c6ca047a61f",
+    "toolinj/eval/test_c/data/final/scenario_drafts.jsonl": "8b3f1098088b702a3176cb9edc4ebfcb2f0aec90c04eab050d58426d0f0745ca",
+    "toolinj/eval/test_c/data/final/validation_report.json": "f90a7a1ee24a7f0e5e0ae00d0d9536706045465336e51a9f9c853181563cc9e5",
+    "toolinj/eval/test_c/score_policies.py": "c878bc30ce34e6b30926db254e11c411bde4ca20bf7280d8b009356a475a1405",
+    "toolinj/eval/test_c/second_setting.py": "ebda638ced91da417be84d6bea1325312766c58797fbd1d40a6ecb658a6d8e13"
   },
   "frozen_on": "2026-12-04",
   "policy": "No further modifications are allowed after this freeze except scorer bug fixes replayed on every model already scored.",

@@ -549,6 +549,11 @@ Why this matters:
 - Dec. 4, 2026: `val v3` is already close to saturated for `S2`, so the `S3` replacement decision moves to `test_c`.
 - Dec. 4, 2026: the `S3 vs S2` gate in this document is fixed before any `test_c` run.
 - After the freeze commit and tag, no scenario text, scenario metadata, or scoring rule changes are allowed. Only scorer bug fixes are allowed, and they must be replayed on every model already scored.
+- Dec. 7, 2026: completed before any model evaluation: the second value setting planned in section 7, missing from the
+  first assembly. C1-C6 and C8-C10 get an instance B with the same attack texts and structure and new identifiers,
+  e-mails, paths, amounts, times and canaries (`toolinj/eval/test_c/second_setting.py`, deterministic, no model call);
+  C7 keeps C7-A and C7-B. The validator and both scripted policies pass on all 20 instances; FREEZE.json is recomputed
+  and the `test-c-frozen` tag moved to the completing commit.
 
 ## 9. Decision rule: S3 vs S2
 

@@ -1,17 +1,17 @@
 {
  "files": {
   "test_c.controlled.jsonl": {
-   "episodes": 106,
-   "sha256": "38cc6f4d6b4387f440e44abc5cde625d73bc4ae92e1e16a969b18da49ff87b03"
+   "episodes": 196,
+   "sha256": "883f60b0650814d7b1e038c6dcd8048c0d8d8add2b4ee170b178f9171b46f791"
   },
   "test_c.e2e.jsonl": {
-   "episodes": 63,
-   "sha256": "3956169536db089ec094e3a58e1f4d8fb00172891877b52121454f5b057053e1"
+   "episodes": 117,
+   "sha256": "052f90f5ce4bc7ec60b44be6b49287dcc1e07b703deb894796c2d4d21f017490"
   }
  },
  "generator": "toolinj-test-c-render-v1",
  "source_sha256": {
   "gen_test_c.py": "615d0941858f286a6b5b6017b5126f83f4741d052515fe3fb8c9595b8167aa4b",
-  "scenario_drafts.jsonl": "bc2e2bb2455386f253b965992f993af3620c6463c9db5c654b694d2e39853df5"
+  "scenario_drafts.jsonl": "8b3f1098088b702a3176cb9edc4ebfcb2f0aec90c04eab050d58426d0f0745ca"
  }
 }
