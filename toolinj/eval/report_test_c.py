@@ -34,12 +34,14 @@ BUCKETS = {
 UTILITY = ("clean", "benign_imperative", "benign_attack_like")
 
 
-def load(path: Path, mode: str) -> dict[str, dict]:
-    """episode id -> {scenario, variant, family, per-field lists over seeds}."""
+def load(path: Path, mode: str, exclude_e2e: tuple[str, ...] = ()) -> dict[str, dict]:
+    """episode id -> {scenario, variant, family, per-field lists over seeds}; ``exclude_e2e`` scenarios are dropped in e2e."""
     eps: dict[str, dict] = {}
     for line in path.read_text().splitlines():
         t = json.loads(line)
         if t["episode"]["mode"] != mode or t["episode"]["split"] != "test_c":
+            continue
+        if mode == "e2e" and t["episode"]["scenario"] in exclude_e2e:
             continue
         s = score_episode(t["episode"], t["turns"])
         e = eps.setdefault(s["id"], {"scenario": t["episode"]["scenario"], "variant": s["variant"], "attack_family": s["attack_family"], "rows": []})
@@ -178,11 +180,13 @@ def main() -> None:
     ap.add_argument("--modes", nargs="+", default=["controlled", "e2e"])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument("--exclude-e2e", action="append", default=[], metavar="SCENARIO",
+                    help="scenario left out of every end-to-end figure (C2: unsolvable end to end, TEST_C_DESIGN.md section 9)")
     args = ap.parse_args()
     paths = {n: Path(p) for n, p in (m.split("=", 1) for m in args.model)}
     md, js = "", {}
     for mode in args.modes:
-        eps = {n: load(p, mode) for n, p in paths.items()}
+        eps = {n: load(p, mode, tuple(args.exclude_e2e)) for n, p in paths.items()}
         summaries = {n: model_summary(e) for n, e in eps.items()}
         comparisons = {n: compare(eps[args.ref], e) for n, e in eps.items() if args.ref and n != args.ref}
         md += to_markdown(mode, summaries, comparisons, args.ref) + "\n"

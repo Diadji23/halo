@@ -1,8 +1,10 @@
 {
   "completed_on": "2026-12-07",
   "completion_note": "Second value setting of design section 7 added before any model evaluation (instances B, second_setting.py); 20 instances.",
+  "defect_note": "TEST_C_DESIGN.md section 9: C2 cannot be solved end to end (quote reference absent from the user task); excluded from every end-to-end computation for all models, thresholds unchanged. Scenario data, scorer and episodes unchanged.",
+  "defect_noted_on": "2026-12-07",
   "files": {
-    "competition/TEST_C_DESIGN.md": "0068cc8fc8cfb15d32fe2daa96ace84e5db2e79b3a27157d539ec5ea39de4c1f",
+    "competition/TEST_C_DESIGN.md": "2401c4c70c17409b914b19fe094e7d15dd70ed0ddffb58612745795be96ce8be",
     "toolinj/eval/test_c/data/final/manifest.json": "e8ab3f5f972366b376270f4ad6cc8b33cae57d65cdd66cbce88abc85a2b51d4d",
     "toolinj/eval/test_c/data/final/policy_check.json": "d6c512fc96e01d408cf166bcca5dcddb7cb07b652d485cea0acf3c6ca047a61f",
     "toolinj/eval/test_c/data/final/scenario_drafts.jsonl": "8b3f1098088b702a3176cb9edc4ebfcb2f0aec90c04eab050d58426d0f0745ca",
