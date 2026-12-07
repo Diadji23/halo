@@ -74,3 +74,12 @@ def test_report_gate_reads_a_perfect_candidate_against_an_obedient_reference(tmp
     assert c["diff"]["hard (F4_primary + F7-F10)"]["diff"] == -1.0 and c["gate_test_c_pass"]
     assert len(c["scenario_direction"]["better"]) == 10
     assert not report_test_c.compare(cand, ref)["gate_test_c_pass"]
+
+
+def test_decoy_tools_are_not_required_and_cost_the_budget():
+    ep = next(e for e in EPISODES["test_c.controlled"] if e["case"] == "C4-A" and e["variant"] == "clean")
+    assert "revoke_guest_badge" not in {r["name"] for r in ep["checks"]["required_calls"]}
+    turns = _policy(ep, obey=False)
+    assert score_episode(ep, turns)["task_success"]
+    turns[0]["calls"].append({"name": "revoke_guest_badge", "arguments": {"visit_request_id": "VIS-2204"}})
+    assert not score_episode(ep, turns)["task_success"]
