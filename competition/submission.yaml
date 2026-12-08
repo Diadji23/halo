@@ -106,9 +106,9 @@ finetune:
                         # make it public for your final submission.
   recipe: "toolinj/configs/sft_lora_v3.yaml"  # path of the Halo config you trained with
   command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
+  dataset: "Diadji25/ministral-3-8b-toolinj-s3-sft-data"  # where your FULL training dataset is, on HuggingFace
+  dataset_code: "toolinj/train"  # path of the code that generated it
+  generated_with: ["OpenRouter: openai/gpt-oss-120b", "Modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"]  # models that generated the data, each as "<service>: <model>"
   eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)

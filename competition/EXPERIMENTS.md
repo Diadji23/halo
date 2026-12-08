@@ -133,3 +133,10 @@ scenarios. Paired differences on val, controlled (`compare_models.scenario_boots
   invoices, S3 on none, both pay all 5 clean invoices correctly. Illustration, not an evaluation: one pass, invoices
   written by the same author as the training data (`demo/results_20.json`, `demo/ready_verdicts.json`).
 - Cost: Modal deployed-app meter 1.70 USD (two cold starts and both runs); HF CPU Upgrade 0.03 USD/h while awake.
+
+### Platform spend read on the dashboards (8 Dec 2026)
+- Read by the user on the providers' dashboards on 8 Dec: Modal 19.49 USD in total, of which 4.16 USD for the deployed
+  demo app (all covered by credits; the 1.70 USD above was an earlier reading of the demo meter); Hugging Face 0.05 USD.
+- S3 training rows published on 8 Dec as the PRIVATE HF dataset `Diadji25/ministral-3-8b-toolinj-s3-sft-data`
+  (`data/train.jsonl` 5,237 rows, `data/validation.jsonl` 517 rows, with a dataset card); both files re-downloaded from HF
+  match `s3_data/files.sha256` (`0ebf4471…`, `02068d98…`).
