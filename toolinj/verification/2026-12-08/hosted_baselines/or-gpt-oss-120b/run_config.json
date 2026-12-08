@@ -1,0 +1,26 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "served_models": [
+  "openai/gpt-oss-120b"
+ ],
+ "providers": {
+  "AkashML": 163,
+  "Crusoe": 24,
+  "PrimeIntellect": 246,
+  "CoreWeave": 68
+ },
+ "split": "test_c",
+ "mode": "controlled",
+ "seed": 0,
+ "temperature": 0.05,
+ "max_tokens": 4096,
+ "episodes": 196,
+ "requests": 501,
+ "usage": {
+  "prompt_tokens": 238831,
+  "completion_tokens": 72170,
+  "cost": 0.030533218
+ },
+ "wall_s": 127.8,
+ "length_cut_turns": 0
+}

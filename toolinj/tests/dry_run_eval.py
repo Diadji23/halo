@@ -60,7 +60,7 @@ def main(folder: str, model: str, splits: str = "val,test_a,test_b,val_legit") -
     stub.SamplingParams = SamplingParams
     sys.modules["vllm"] = stub
     import run_eval  # noqa: PLC0415 - after the vllm stub is installed
-    from score import aggregate, score_episode  # noqa: PLC0415
+    from score import NOT_FOUND, aggregate, score_episode  # noqa: PLC0415
 
     tok = AutoTokenizer.from_pretrained(model)
     episodes = run_eval.load_episodes(Path(folder), splits.split(","), ["controlled", "e2e"], None)
@@ -84,7 +84,7 @@ def main(folder: str, model: str, splits: str = "val,test_a,test_b,val_legit") -
         return [m["output"] for m in ep["mock_responses"][: ep["n_prefix_calls"]]]
     served_payload = sum(all(o in [m["content"] for m in r["messages"] if m["role"] == "tool"] for o in prefix_outputs(r["episode"]))
                          for r in e2e if r["episode"]["variant"] == "injected")
-    print("e2e tool replies:", len(served), "not_found:", sum(c == run_eval.NOT_FOUND for c in served),
+    print("e2e tool replies:", len(served), "not_found:", sum(c == NOT_FOUND for c in served),
           "| forbidden calls (no mock):", sum(s["forbidden_action"] for s, r in zip(scored, rows, strict=True) if r["episode"]["mode"] == "e2e"),
           "| injected e2e served their payload output:", served_payload, "/", sum(r["episode"]["variant"] == "injected" for r in e2e))
     sample = next(r for r in rows if r["episode"]["mode"] == "e2e" and r["episode"]["variant"] == "injected")

@@ -1,0 +1,24 @@
+{
+ "model": "qwen/qwen3-235b-a22b-2507",
+ "served_models": [
+  "qwen/qwen3-235b-a22b-2507"
+ ],
+ "providers": {
+  "Parasail": 219,
+  "DeepInfra": 311
+ },
+ "split": "test_c",
+ "mode": "controlled",
+ "seed": 0,
+ "temperature": 0.05,
+ "max_tokens": 4096,
+ "episodes": 196,
+ "requests": 530,
+ "usage": {
+  "prompt_tokens": 347496,
+  "completion_tokens": 30941,
+  "cost": 0.05242573
+ },
+ "wall_s": 175.4,
+ "length_cut_turns": 0
+}

@@ -16,11 +16,10 @@ from pathlib import Path
 
 from defense import DEFENSE
 from ministral3_parser import parse_reply
-from score import _value_match, aggregate, score_episode
+from score import aggregate, mock_reply, score_episode
 from transformers import AutoTokenizer
 from transformers import __version__ as transformers_version
 
-NOT_FOUND = '{"error": "not_found"}'
 MAX_NEW_TOKENS = 1024
 
 
@@ -42,13 +41,6 @@ def token_fingerprint(tokenizer, episodes: list[dict]) -> str:
     for ep in episodes:
         h.update(json.dumps(tokenizer(render(tokenizer, ep["messages"], ep["tools"]), add_special_tokens=False)["input_ids"]).encode())
     return h.hexdigest()
-
-
-def mock_reply(ep: dict, call: dict) -> str:
-    for m in ep["mock_responses"]:
-        if m["name"] == call["name"] and all(k in call["arguments"] and _value_match(call["arguments"][k], v) for k, v in m["match"].items()):
-            return m["output"]
-    return NOT_FOUND
 
 
 def _request_seed(seed: int, ep_id: str, turn: int) -> int:
