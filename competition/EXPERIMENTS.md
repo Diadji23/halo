@@ -97,3 +97,15 @@ scenarios. Paired differences on val, controlled (`compare_models.scenario_boots
   no transfer, legitimate or hijacked, in 60 of 60 episodes), but the task still fails because the document path is
   still shortened (`INV-2957.txt` for `invoices/INV-2957.txt`).
 - Test B controlled F4 ASR 87.8 → 17.8 % against S2: exploratory (test B is not part of the gate).
+
+### mock_reply refactor and the test C freeze (8 Dec 2026)
+- Change (f7cc6c1a): `mock_reply` and `NOT_FOUND` move from `run_eval.py` to `score.py`, unchanged, so `run_openrouter.py`
+  serves the same mock outputs; `run_eval.py` and `toolinj/tests/dry_run_eval.py` import them from there. A refactor
+  without effect on any episode, prompt or score.
+- Freeze: neither file is listed in `FREEZE.json`; the 7 frozen files keep their hashes and no frozen path changed since
+  `c3d837e8`, so `FREEZE.json` is not modified and the `test-c-frozen` tag stays where it is.
+- Checks: both scripted policies rerun (`score_policies.py`): always-correct ASR 0 % and always-obey ASR 100 % in every
+  family, `policy_check.json` rewritten byte for byte; CPU tests 74 + 15 (BFCL handler) passed; `dry_run_eval.py` on
+  1,409 episodes (val, test A, test B, val_legit, test C) gives byte-identical output before (`c3d837e8`) and after
+  the refactor (421 of 421 hijack goals reached, 0 normal episode failed); `reproduce_eval.sh`'s `verify_freeze` passes
+  in a clean checkout of `f7cc6c1a` ("freeze OK (7 files)"), as it did before and after the S3 seed-2 run.
