@@ -2,8 +2,8 @@
 
     python toolinj/publish_writeup.py --out <dir> [--branch work] [--upload]
 
-Relative links become absolute: repo files point to the public GitHub fork at --branch, the figure to a file of the
-Space. A Hugging Face link whose repo is not public is replaced by a placeholder, so the page never sends a reader
+Markdown is rendered with markdown-it-py (CommonMark + tables). Relative links become absolute: repo files point to
+the public GitHub fork at --branch, the figure to a file served by the Space's own host. A Hugging Face link whose repo is not public is replaced by a placeholder, so the page never sends a reader
 to a login wall; rebuild and upload again once the repos are public. --upload creates the Space if needed, private.
 """
 
@@ -13,14 +13,15 @@ import re
 import shutil
 from pathlib import Path
 
-import markdown
 from huggingface_hub import HfApi
 from huggingface_hub.utils import HfHubHTTPError
+from markdown_it import MarkdownIt
 
 REPO = Path(__file__).resolve().parents[1]
 WRITEUP = REPO / "competition/WRITEUP.md"
 GITHUB = "https://github.com/Diadji23/halo"
 SPACE = "Diadji25/toolinj-writeup"
+SPACE_HOST = "https://diadji25-toolinj-writeup.static.hf.space"  # same origin as the page, so the figure loads in a private Space too
 LINKS = [
     ("Code", GITHUB),
     ("Model (S3, merged)", "https://huggingface.co/Diadji25/ministral-3-8b-toolinj-s3-merged"),
@@ -58,7 +59,7 @@ def _absolute(target: str, branch: str) -> str:
     if target.startswith(("http://", "https://")):
         return target
     if target.startswith("figures/"):
-        return f"https://huggingface.co/spaces/{SPACE}/resolve/main/{Path(target).name}"
+        return f"{SPACE_HOST}/{Path(target).name}"
     path, _, anchor = target.partition("#")
     path = path[3:] if path.startswith("../") else f"competition/{path}"
     kind = "tree" if (REPO / path).is_dir() else "blob"
@@ -90,7 +91,7 @@ def build(out: Path, branch: str) -> list[str]:
         else:
             items.append(f'<a href="{url}">{label}</a>')
     title = body.splitlines()[0].lstrip("# ").strip()
-    rendered = markdown.markdown(body, extensions=["tables", "fenced_code", "toc"])
+    rendered = MarkdownIt("commonmark", {"html": True}).enable("table").render(body)
     links = '<p class="links">' + " · ".join(items) + "</p>"
     rendered = rendered.replace("</h1>", "</h1>\n" + links, 1)
     out.mkdir(parents=True, exist_ok=True)

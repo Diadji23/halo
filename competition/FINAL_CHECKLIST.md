@@ -45,8 +45,8 @@
       `finetune.post`, then `final_review: true` in the last commit.
 - [ ] `SUBMISSION.md`: fill every section, same numbers as the manifest, same commit.
 - [x] Write-up page built on 8 Dec as the PRIVATE static Space `Diadji25/toolinj-writeup` by
-      `python toolinj/publish_writeup.py --out <dir> --upload`: WRITEUP.md rendered to index.html, the figure served
-      from the Space by absolute URL, repo links absolute to `github.com/Diadji23/halo` at branch `work`, and every HF
+      `python toolinj/publish_writeup.py --out <dir> --upload`: WRITEUP.md rendered to index.html with markdown-it-py, the
+      figure served by absolute URL from the Space's own host (same origin, so it loads while the Space is private), repo links absolute to `github.com/Diadji23/halo` at branch `work`, and every HF
       link whose repo is not public replaced by "public link at submission" (5 repos on 8 Dec). Anonymous access: 401.
 - [ ] At submission, after the HF repos and the public fork are public: rerun the script with `--branch <branch of the
       public fork>`, upload, switch the Space to public, check the page and the figure without login, put the URL in
