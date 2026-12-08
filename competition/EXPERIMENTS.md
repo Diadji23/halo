@@ -120,7 +120,10 @@ scenarios. Paired differences on val, controlled (`compare_models.scenario_boots
 - Serving: `demo/modal_app.py`, one H100 container per model on Modal (`max_containers=1`, scaled to zero after
   5 min idle), Halo's vLLM image, the eval's tokenizer handling (directory without `tekken.json`, render and token
   fingerprints checked at startup), `run_eval.play` (the end-to-end tool loop, `mock_reply`, `ministral3_parser`),
-  the test C neutral system prompt, T = 0.05. Endpoints behind Modal proxy auth (unauthenticated request: HTTP 401).
+  the test C neutral system prompt, T = 0.05. The GPU servers have no URL: a CPU gateway (max 1 container, idle
+  5 min) checks the header `X-Demo-Token` against the Modal secret `toolinj-demo-token` (Space secret `DEMO_TOKEN`)
+  and answers 401 without waking a GPU. Modal proxy auth was dropped (its tokens kept returning 401). Self-test:
+  no token 401, wrong token 401, secret token 200.
   Space: CPU Upgrade (free cpu-basic Gradio Spaces now need HF PRO; user's choice), sleep after 1 h idle, one run at
   a time, at most 4 runs per minute; the "waking up (2–3 min)" message appears after 8 s. Measured cold start
   123–137 s.
