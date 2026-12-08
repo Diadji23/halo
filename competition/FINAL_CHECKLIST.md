@@ -44,8 +44,13 @@
       with the unfavorable ones), `agents`, `builds_on`, `artifacts`, `notes`, `limitations`, `writeup`,
       `finetune.post`, then `final_review: true` in the last commit.
 - [ ] `SUBMISSION.md`: fill every section, same numbers as the manifest, same commit.
-- [ ] Publish the write-up on an HF Space (or Lovable), readable without login; replace the relative image path and
-      the relative repo links with absolute URLs to the public fork.
+- [x] Write-up page built on 8 Dec as the PRIVATE static Space `Diadji25/toolinj-writeup` by
+      `python toolinj/publish_writeup.py --out <dir> --upload`: WRITEUP.md rendered to index.html, the figure served
+      from the Space by absolute URL, repo links absolute to `github.com/Diadji23/halo` at branch `work`, and every HF
+      link whose repo is not public replaced by "public link at submission" (5 repos on 8 Dec). Anonymous access: 401.
+- [ ] At submission, after the HF repos and the public fork are public: rerun the script with `--branch <branch of the
+      public fork>`, upload, switch the Space to public, check the page and the figure without login, put the URL in
+      `writeup`.
 - [ ] Post on X with the write-up link; put the URL in `finetune.post`.
 - [ ] Model and dataset cards: say they were trained with Halo for the White Circle Halo competition.
 - [ ] Switch to public: `Diadji25/ministral-3-8b-toolinj-s3-merged`, `-s3-lora`, `Diadji25/ministral-3-8b-toolinj-s3-sft-data`,
