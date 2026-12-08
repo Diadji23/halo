@@ -7,8 +7,13 @@
       e-mail. trufflehog (Docker image, `--no-verification`): 16 hits before and after, all false positives (sha256 image
       digests, session UUIDs, base64 blobs, a `jdbc:mysql://localhost` example). Manual pattern search after redaction:
       0 HF, OpenRouter, `sk-`, GitHub, AWS or Modal proxy tokens; the demo token never appears. Left on purpose: the
-      Modal workspace name in demo URLs (no credential). No Codex session logs exist on this machine.
-      Archive: 12.1 MB, too big to commit (10 MB limit), so it goes to HF.
+      Modal workspace name in demo URLs (no credential).
+      Codex sessions added the same day: the 4 `rollout-*.jsonl` of `~/snap/codex/34/sessions/` (all with cwd
+      `halo-private`), redacted with the same script: 3 `hf_` and 2 `sk-` matches, all inside base64 blobs (encrypted
+      reasoning), replaced anyway; JSON still valid. trufflehog after: 3 more false positives inside the same blobs
+      (NpmToken, Box) and a `jdbc:mysql://localhost` example; manual search: 0 tokens. Layout:
+      `trajectories/claude-code/` (15 JSONL with subagents) and `trajectories/codex/` (4 JSONL).
+      Archive: 18.5 MB (56 MB unpacked), too big to commit (10 MB limit), so it goes to HF.
 - [x] Eval verified on Halo's vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0`): smoke and final eval no. 1 of
       the base and S2 ran on it on 2 Dec (E1); every number for submission comes from that image.
 - [x] Transcripts of the final evals and val v3 (4 runs, 69 MB) uploaded on 2 Dec to the private HF dataset
@@ -30,11 +35,10 @@
 
 ## Left before submission (as of 8 Dec)
 
-- [ ] Redo the trajectories at the very end (the current session keeps growing): fresh copy, then
+- [ ] Redo the trajectories at the very end (the current session keeps growing): fresh copy of both folders (Claude Code project folder, `~/snap/codex/34/sessions/`), then
       `python toolinj/redact_trajectories.py <dir> --literal <personal e-mail, without the domain suffix too>`, trufflehog,
       a manual search, `tar -czf trajectories.tar.gz trajectories/`.
 - [ ] Upload the archive to an HF dataset repo, public at submission, and put its URL in `trajectories`.
-- [ ] Codex sessions: export them if they should count, or leave them out (none on this machine).
 - [ ] `submission.yaml`: fill `title`, `description`, `partner_tracks` and `partner` (Modal, OpenRouter), `run.*`
       (command, hardware H100, minutes), `result.*` (metric, unit, baseline, value, repeats, seed 0, conditions, points
       with the unfavorable ones), `agents`, `builds_on`, `artifacts`, `notes`, `limitations`, `writeup`,
