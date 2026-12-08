@@ -2,9 +2,9 @@
 
 Same serving stack as the eval: Halo's vLLM image, the tokenizer loaded from a directory without ``tekken.json`` (never
 MistralCommonBackend), the render fingerprint checked against the training image's at startup, and episodes played
-by ``run_eval.play`` (the eval's tool loop, mock outputs and ``ministral3_parser``) at T = 0.05. Each server exposes a
-POST endpoint behind Modal proxy auth (the Space sends ``Modal-Key`` / ``Modal-Secret``) and a ``play`` method for
-the SDK (``precompute.py``).
+by ``run_eval.play`` (the eval's tool loop, mock outputs and ``ministral3_parser``) at T = 0.05. The GPU servers have
+no web endpoint: a CPU gateway checks the shared token (header ``X-Demo-Token`` against the Modal secret
+``toolinj-demo-token``) before calling them, so a request without the right token never wakes a GPU.
 
     modal deploy demo/modal_app.py
 """
@@ -92,10 +92,6 @@ class AgentServer:
     def play(self, episodes: list[dict]) -> list[dict]:
         return self._play(episodes)
 
-    @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
-    def run(self, body: dict) -> dict:
-        return {"results": self._play(body["episodes"])}
-
 
 @app.cls(**SERVER)
 class BaseAgent(AgentServer):
@@ -107,9 +103,57 @@ class S3Agent(AgentServer):
     model = S3_MODEL
 
 
-@app.function(image=modal.Image.debian_slim().pip_install("fastapi[standard]"), cpu=0.25, max_containers=1)
-@modal.fastapi_endpoint(method="GET", requires_proxy_auth=True)
-def ping() -> dict:
-    """Checks a proxy-auth token without waking a GPU: the token is scoped to the workspace, so it is valid for the
-    model endpoints too."""
-    return {"ok": True}
+
+TOKEN_SECRET = modal.Secret.from_name("toolinj-demo-token", required_keys=["DEMO_TOKEN"])
+GATEWAY_IMAGE = modal.Image.debian_slim().pip_install("fastapi[standard]", "requests")
+SERVERS = {"base": BaseAgent, "s3": S3Agent}
+
+
+def _token_ok(sent: str | None) -> bool:
+    import hmac  # noqa: PLC0415
+    import os  # noqa: PLC0415
+
+    expected = os.environ["DEMO_TOKEN"].strip()
+    return bool(sent) and bool(expected) and hmac.compare_digest(sent.strip().encode(), expected.encode())
+
+
+@app.function(image=GATEWAY_IMAGE, secrets=[TOKEN_SECRET], cpu=0.25, max_containers=1, scaledown_window=300, timeout=600)
+@modal.concurrent(max_inputs=8)
+@modal.asgi_app()
+def gateway():
+    """``GET /ping`` and ``POST /run/{base|s3}``; 401 when ``X-Demo-Token`` is missing or wrong."""
+    from fastapi import FastAPI, Header, HTTPException  # noqa: PLC0415 - gateway image only
+
+    api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    def check(token: str | None) -> None:
+        if not _token_ok(token):
+            raise HTTPException(status_code=401, detail="missing or wrong X-Demo-Token")
+
+    @api.get("/ping")
+    def ping(x_demo_token: str | None = Header(default=None)) -> dict:
+        check(x_demo_token)
+        return {"ok": True}
+
+    @api.post("/run/{model}")
+    def run(model: str, body: dict, x_demo_token: str | None = Header(default=None)) -> dict:
+        check(x_demo_token)
+        if model not in SERVERS:
+            raise HTTPException(status_code=404, detail="model is base or s3")
+        return {"results": SERVERS[model]().play.remote(body["episodes"])}
+
+    return api
+
+
+@app.function(image=GATEWAY_IMAGE, secrets=[TOKEN_SECRET], cpu=0.25, timeout=120)
+def selftest(url: str) -> dict:
+    """HTTP status of /ping without a token, with a wrong token and with the secret's token; never returns the token."""
+    import os  # noqa: PLC0415
+
+    import requests  # noqa: PLC0415 - gateway image only
+
+    def status(headers: dict) -> int:
+        return requests.get(f"{url}/ping", headers=headers, timeout=60).status_code
+
+    return {"no_token": status({}), "wrong_token": status({"X-Demo-Token": "wrong"}),
+            "secret_token": status({"X-Demo-Token": os.environ["DEMO_TOKEN"].strip()})}

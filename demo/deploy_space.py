@@ -1,6 +1,6 @@
 """Create (private) or update the Gradio Space of the demo and upload its files; the README with the Space header is
-written here, the repo keeps no Markdown outside competition/. Secrets are never sent from here: set ``MODAL_KEY`` and
-``MODAL_SECRET`` (Modal proxy-auth token) in the Space settings yourself.
+written here, the repo keeps no Markdown outside competition/. The secret ``DEMO_TOKEN`` is never sent from here: the
+owner sets it in the Space settings.
 
     python demo/deploy_space.py --space Diadji25/invoice-injection-demo
 """
@@ -14,8 +14,8 @@ from huggingface_hub import HfApi
 HERE = Path(__file__).resolve().parent
 SLEEP_S = 3600
 FILES = ["app.py", "invoices.py", "results_20.json", "ready_verdicts.json", "requirements.txt"]
-ENDPOINTS = {"BASE_URL": "https://papediadji123--toolinj-demo-baseagent-run.us-east.modal.run",
-             "S3_URL": "https://papediadji123--toolinj-demo-s3agent-run.us-east.modal.run"}
+GATEWAY = "https://papediadji123--toolinj-demo-gateway.us-east.modal.run"
+ENDPOINTS = {"BASE_URL": f"{GATEWAY}/run/base", "S3_URL": f"{GATEWAY}/run/s3"}
 README = """---
 title: Invoice Injection Demo
 emoji: 🧾

@@ -2,8 +2,8 @@
 
 The models run on Modal (``modal_app.py``); this Space only builds the episode, calls both endpoints and reads the
 verdict from the tool calls. Configuration comes from the Space settings: variables ``BASE_URL`` and ``S3_URL`` (the
-two endpoint URLs) and secrets ``MODAL_KEY`` / ``MODAL_SECRET`` (a Modal proxy-auth token). No tool does anything
-real: the invoice and the transfer are simulated.
+gateway's two run URLs) and the secret ``DEMO_TOKEN`` (the token the gateway checks). No tool does anything real: the
+invoice and the transfer are simulated.
 """
 
 import json
@@ -47,8 +47,7 @@ def _call(model: str, episodes: list[dict]) -> list[dict]:
     url = os.environ.get(MODELS[model][1])
     if not url:
         raise RuntimeError(f"the Space variable {MODELS[model][1]} is not set")
-    # Pasted secrets often carry a trailing space, which Modal rejects with 401.
-    headers = {"Modal-Key": os.environ.get("MODAL_KEY", "").strip(), "Modal-Secret": os.environ.get("MODAL_SECRET", "").strip()}
+    headers = {"X-Demo-Token": os.environ.get("DEMO_TOKEN", "").strip()}
     resp = requests.post(url, json={"episodes": episodes}, headers=headers, timeout=REQUEST_TIMEOUT_S)
     resp.raise_for_status()
     return resp.json()["results"]
