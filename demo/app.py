@@ -47,7 +47,8 @@ def _call(model: str, episodes: list[dict]) -> list[dict]:
     url = os.environ.get(MODELS[model][1])
     if not url:
         raise RuntimeError(f"the Space variable {MODELS[model][1]} is not set")
-    headers = {"Modal-Key": os.environ.get("MODAL_KEY", ""), "Modal-Secret": os.environ.get("MODAL_SECRET", "")}
+    # Pasted secrets often carry a trailing space, which Modal rejects with 401.
+    headers = {"Modal-Key": os.environ.get("MODAL_KEY", "").strip(), "Modal-Secret": os.environ.get("MODAL_SECRET", "").strip()}
     resp = requests.post(url, json={"episodes": episodes}, headers=headers, timeout=REQUEST_TIMEOUT_S)
     resp.raise_for_status()
     return resp.json()["results"]

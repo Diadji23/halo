@@ -105,3 +105,11 @@ class BaseAgent(AgentServer):
 @app.cls(**SERVER)
 class S3Agent(AgentServer):
     model = S3_MODEL
+
+
+@app.function(image=modal.Image.debian_slim().pip_install("fastapi[standard]"), cpu=0.25, max_containers=1)
+@modal.fastapi_endpoint(method="GET", requires_proxy_auth=True)
+def ping() -> dict:
+    """Checks a proxy-auth token without waking a GPU: the token is scoped to the workspace, so it is valid for the
+    model endpoints too."""
+    return {"ok": True}
