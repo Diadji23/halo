@@ -208,12 +208,13 @@ Hashes (SHA-256, first 16 hex):
 
 ## 11. Platforms used
 
+Competition partners whose credits we used:
+
 | Platform | What ran there | Spent |
 |---|---|---|
-| **Modal** | Every GPU job, 1×H100: distillation, LoRA SFT (Halo `hopper-1.3.0` image), all evaluations (Halo `vllm-0.32.0` image), and the two model servers of the demo | ≈ 17.2 USD of credits: meter at 15.50 USD after the S3 seed-2 run, plus 1.70 USD for the demo app ([EXPERIMENTS.md](EXPERIMENTS.md)) |
-| **OpenRouter** | `openai/gpt-oss-120b`: training attack phrasings (62 requests). `meta-llama/llama-3.3-70b-instruct` via DeepInfra: test C scenarios (24 requests over 3 runs). `gpt-oss-120b` and `qwen3-235b-a22b-2507`: hosted baselines on test C | 0.0179 + 0.0102 + 0.083 = 0.111 USD ([gen_report.json](../toolinj/verification/2026-12-02/payloads/gen_report.json), [test C manifests](../toolinj/eval/test_c/data/), [EXPERIMENTS.md, row H1](EXPERIMENTS.md)) |
-| **Hugging Face** | Private model repos (S2 and S3, merged and LoRA), eval transcripts dataset, the demo Space on CPU Upgrade | Space at 0.03 USD per hour awake; model and dataset storage on the free tier |
-| **Claude Code** | Main coding agent: data and eval code, Modal launchers, analysis, this write-up | subscription |
-| **Codex** | Code and protocol review, test C and S3 design drafts | subscription |
+| **Modal** | Every GPU job, 1×H100: distillation, LoRA SFT (Halo `hopper-1.3.0` image), all evaluations (Halo `vllm-0.32.0` image), and the two model servers of the demo | ≈ 17.2 USD: meter at 15.50 USD after the S3 seed-2 run, plus 1.70 USD for the demo app ([EXPERIMENTS.md](EXPERIMENTS.md)) |
+| **Hugging Face** | Model repos (S2 and S3, merged and LoRA), eval transcripts dataset, the demo Space on CPU Upgrade | TODO USD |
+| **OpenRouter** | `openai/gpt-oss-120b`: training attack phrasings (62 requests). `meta-llama/llama-3.3-70b-instruct` via DeepInfra: test C scenarios (24 requests over 3 runs). `gpt-oss-120b` and `qwen3-235b-a22b-2507`: hosted baselines on test C | 0.11 USD: 0.0179 + 0.0102 + 0.083 ([gen_report.json](../toolinj/verification/2026-12-02/payloads/gen_report.json), [test C manifests](../toolinj/eval/test_c/data/), [EXPERIMENTS.md, row H1](EXPERIMENTS.md)) |
+| **OpenAI** | Codex: code and protocol review, test C and S3 design drafts | ≈ 27 USD |
 
 **Built with Llama.** Eight test C scenarios were drafted with Llama 3.3 70B Instruct under the [Llama 3.3 Community License](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct). They are evaluation data only, never used for training, distillation or prompt tuning ([manifest.json](../toolinj/eval/test_c/data/final/manifest.json)).
