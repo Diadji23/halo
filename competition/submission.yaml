@@ -105,12 +105,12 @@ finetune:
   checkpoint: "Diadji25/ministral-3-8b-toolinj-s3-merged"  # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "toolinj/configs/sft_lora_v3.yaml"  # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  command: "python toolinj/modal/guarded_run.py --script train_sft_modal.py --log sft3.log -- --train-rows data/train.jsonl --val-rows data/validation.jsonl --config toolinj/configs/sft_lora_v3.yaml --tag sft3"  # the training command you ran. Its seed goes in result.seed.
   dataset: "Diadji25/ministral-3-8b-toolinj-s3-sft-data"  # where your FULL training dataset is, on HuggingFace
   dataset_code: "toolinj/train"  # path of the code that generated it
   generated_with: ["OpenRouter: openai/gpt-oss-120b", "Modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"]  # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl"  # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "toolinj/eval: episode generators and manifests (toolinj/eval/episodes), test C frozen data (toolinj/eval/test_c/data/final, tag test-c-frozen)"  # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 

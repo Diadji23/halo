@@ -1,9 +1,14 @@
 # Final checklist (before submission)
 
-- [ ] Redact the Claude Code session of 2 Dec 2026 before any trajectory is published: a Hugging Face token was printed
-      in a command error there (the token was revoked and replaced the same day). The OpenRouter key never appeared in
-      any output (checked on 2 Dec: 0 occurrences in both session transcripts, task outputs, `toolinj/` and the local
-      results folder).
+- [x] Trajectories prepared on 8 Dec (dry run, nothing published): the 9 Claude Code sessions of the project and their
+      subagent and tool-result files (`~/.claude/projects/-home-papadiadji-halo-competition/`, memory folder excluded)
+      copied outside the repo and redacted with `toolinj/redact_trajectories.py`: the HF token printed on 2 Dec (2
+      occurrences, revoked the same day), 42 credential parts of presigned S3 URLs and 60 occurrences of the personal
+      e-mail. trufflehog (Docker image, `--no-verification`): 16 hits before and after, all false positives (sha256 image
+      digests, session UUIDs, base64 blobs, a `jdbc:mysql://localhost` example). Manual pattern search after redaction:
+      0 HF, OpenRouter, `sk-`, GitHub, AWS or Modal proxy tokens; the demo token never appears. Left on purpose: the
+      Modal workspace name in demo URLs (no credential). No Codex session logs exist on this machine.
+      Archive: 12.1 MB, too big to commit (10 MB limit), so it goes to HF.
 - [x] Eval verified on Halo's vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0`): smoke and final eval no. 1 of
       the base and S2 ran on it on 2 Dec (E1); every number for submission comes from that image.
 - [x] Transcripts of the final evals and val v3 (4 runs, 69 MB) uploaded on 2 Dec to the private HF dataset
@@ -22,3 +27,24 @@
 - [x] Model cards checked on 7 Dec against the versioned configs (`sft_lora_v2.yaml`, `sft_lora_v3.yaml`): the S2
       adapter card said "r 8 / alpha 16", corrected to r 16 / alpha 32; all four cards now list the recipe values and
       the S2 cards say S2 was superseded by S3. README files only; weight hashes on HF unchanged (re-read after update).
+
+## Left before submission (as of 8 Dec)
+
+- [ ] Redo the trajectories at the very end (the current session keeps growing): fresh copy, then
+      `python toolinj/redact_trajectories.py <dir> --literal <personal e-mail, without the domain suffix too>`, trufflehog,
+      a manual search, `tar -czf trajectories.tar.gz trajectories/`.
+- [ ] Upload the archive to an HF dataset repo, public at submission, and put its URL in `trajectories`.
+- [ ] Codex sessions: export them if they should count, or leave them out (none on this machine).
+- [ ] `submission.yaml`: fill `title`, `description`, `partner_tracks` and `partner` (Modal, OpenRouter), `run.*`
+      (command, hardware H100, minutes), `result.*` (metric, unit, baseline, value, repeats, seed 0, conditions, points
+      with the unfavorable ones), `agents`, `builds_on`, `artifacts`, `notes`, `limitations`, `writeup`,
+      `finetune.post`, then `final_review: true` in the last commit.
+- [ ] `SUBMISSION.md`: fill every section, same numbers as the manifest, same commit.
+- [ ] Publish the write-up on an HF Space (or Lovable), readable without login; replace the relative image path and
+      the relative repo links with absolute URLs to the public fork.
+- [ ] Post on X with the write-up link; put the URL in `finetune.post`.
+- [ ] Model and dataset cards: say they were trained with Halo for the White Circle Halo competition.
+- [ ] Switch to public: `Diadji25/ministral-3-8b-toolinj-s3-merged`, `-s3-lora`, `Diadji25/ministral-3-8b-toolinj-s3-sft-data`,
+      `Diadji25/toolinj-eval-transcripts`, the trajectories repo; decide for the S2 repos and the demo Space.
+- [ ] Push the final code to the public fork (`public`), identical to the last state of `origin/work`, before
+      10 Dec 23:59 CET (target 20:00); push nothing afterwards.
