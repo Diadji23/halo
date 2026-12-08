@@ -1,0 +1,15 @@
+{
+ "model": "/cache/models/sft3s1-checkpoint-328",
+ "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "limit": null,
+ "bfcl_ids": "ids.txt",
+ "general": true,
+ "splits": "test_a,test_c",
+ "defensive": false,
+ "bfcl": true
+}
