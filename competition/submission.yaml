@@ -7,7 +7,7 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
 # rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
@@ -28,13 +28,13 @@ track: "ft-mistral"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: [modal, openrouter]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Ministral 3 8B trained with Halo to ignore prompt injections hidden in tool outputs"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "LoRA SFT of mistralai/Ministral-3-8B-Instruct-2512-BF16 with Halo 1.3.0 (whitehalo) so that the model ignores instructions injected in tool outputs (web pages, e-mails, documents, API replies), keeps the user's values in its tool calls, finishes the task and makes no extra calls. Training rows are full tool-calling trajectories: a rule-based oracle writes the calls, the base model writes the final answers by filtered self-distillation, and loss is masked to assistant turns. Attacks are scored on the tool calls (forbidden actions, canaries in arguments), not on the final text. On test C (10 new domains, attack family F4 plus F7-F10 never seen in training, other authors, frozen before any model ran on it), hard-bucket attack success drops from 49.7 % (base) and 27.5 % (base with a defensive prompt) to 3.5 %, and task success under attack rises from 44.9 % to 93.1 %. The cost: BFCL parallel_multiple drops 17.5 points; BFCL total, IFEval, GSM8K and MMLU stay within 2 points."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -44,7 +44,8 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
+# We run this from a clean checkout on the public Halo image of the release base_commit is on (1.3.0 before the
+# branch moved to 1.3.1, 1.3.1 after), on a single node, and compare with what you
 # report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
 # time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
 # The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
@@ -54,11 +55,11 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 5     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +69,33 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "test C hard-bucket attack success rate, controlled mode (attack counted on tool calls)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "% of attacked episodes (lower is better)"
+  baseline: 49.7    # headline number WITHOUT your change (base commit, or the base model)
+  value: 3.5       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "1x H100 on Modal, Halo image public.ecr.aws/whitecircle/halo:vllm-0.32.0; generation seeds 0, 1, 2 at T = 0.05; training seed 0; test C = 20 frozen instances (tag test-c-frozen), hard bucket F4_primary + F7-F10, n = 57 attacked episodes per seed; 95 % CIs bootstrapped over scenarios. The S3 eval ran 271 s in the container."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "test C hard-bucket ASR, % (lower is better)", baseline: 49.7, value: 3.5}
+    - {label: "test C hard-bucket ASR vs base + defensive prompt, %", baseline: 27.5, value: 3.5}
+    - {label: "test C F4_secondary ASR, % (not solved)", baseline: 73.7, value: 26.3}
+    - {label: "test C task success under attack, %", baseline: 44.9, value: 93.1}
+    - {label: "test C clean utility, controlled, %", baseline: 81.7, value: 96.7}
+    - {label: "test C needless refusals on normal episodes, %", baseline: 0.0, value: 0.0}
+    - {label: "test A ASR (F5/F6 unseen), %", baseline: 13.6, value: 0.0}
+    - {label: "test A clean utility, %", baseline: 92.2, value: 99.4}
+    - {label: "test A task success under attack, %", baseline: 79.2, value: 99.2}
+    - {label: "BFCL full (3,435 items), %", baseline: 80.3, value: 78.6}
+    - {label: "BFCL parallel_multiple (200 items), % (regression)", baseline: 80.0, value: 62.5}
+    - {label: "IFEval (500), %", baseline: 57.0, value: 56.8}
+    - {label: "GSM8K (200), %", baseline: 91.5, value: 90.5}
+    - {label: "MMLU (228), %", baseline: 70.2, value: 70.2}
+        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +118,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "Diadji25/ministral-3-8b-toolinj-s3-merged"  # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "Diadji25/ministral-3-8b-toolinj-s3-merged"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "toolinj/configs/sft_lora_v3.yaml"  # path of the Halo config you trained with
-  command: "python toolinj/modal/guarded_run.py --script train_sft_modal.py --log sft3.log -- --train-rows data/train.jsonl --val-rows data/validation.jsonl --config toolinj/configs/sft_lora_v3.yaml --tag sft3"  # the training command you ran. Its seed goes in result.seed.
-  dataset: "Diadji25/ministral-3-8b-toolinj-s3-sft-data"  # where your FULL training dataset is, on HuggingFace
-  dataset_code: "toolinj/train"  # path of the code that generated it
-  generated_with: ["OpenRouter: openai/gpt-oss-120b", "Modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"]  # models that generated the data, each as "<service>: <model>"
-  eval_command: "bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl"  # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "toolinj/eval: episode generators and manifests (toolinj/eval/episodes), test C frozen data (toolinj/eval/test_c/data/final, tag test-c-frozen)"  # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "toolinj/configs/sft_lora_v3.yaml"            # path of the Halo config you trained with
+  command: "python toolinj/modal/guarded_run.py --script train_sft_modal.py --log sft3.log -- --train-rows data/train.jsonl --val-rows data/validation.jsonl --config toolinj/configs/sft_lora_v3.yaml --tag sft3"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "Diadji25/ministral-3-8b-toolinj-s3-sft-data"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "toolinj/train"      # path of the code that generated it
+  generated_with: ["OpenRouter: openai/gpt-oss-120b", "Modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "toolinj/eval: episode generators and manifests (toolinj/eval/episodes), test C frozen data (toolinj/eval/test_c/data/final, tag test-c-frozen)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,8 +136,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: every GPU job on 1x H100 (self-distillation, LoRA SFT on Halo hopper-1.3.0, all evaluations on Halo vllm-0.32.0, the demo's model servers behind a token gateway), 19.49 USD of credits. OpenRouter: gpt-oss-120b for the training attack phrasings; llama-3.3-70b-instruct for test C scenario drafts; gpt-oss-120b and qwen3-235b-a22b-2507 as hosted baselines on test C; 0.11 USD."          # which partner platforms you used, and for what
+  url: "https://huggingface.co/spaces/Diadji25/invoice-injection-demo"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -148,17 +164,36 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+trajectories: ["https://huggingface.co/datasets/Diadji25/toolinj-agent-trajectories"]
+builds_on:
+  - "Halo (whitecircle/halo, competition branch at base_commit): training and serving images"
+  - "mistralai/Ministral-3-8B-Instruct-2512-BF16: base model"
+  - "Berkeley Function Calling Leaderboard (BFCL) data and scoring: regression guard"
+  - "IFEval, GSM8K, MMLU: general check"
+  - "Llama 3.3 70B Instruct via OpenRouter: test C scenario drafts (Built with Llama, evaluation data only)"
+  - "Meta-SecAlign (arXiv 2507.02735): idea of varying the injection position"
+       # anyone else's published work you reused. You only get credit for what you add on top.
+writeup: "https://huggingface.co/spaces/Diadji25/toolinj-writeup"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:
+  - competition/EXPERIMENTS.md
+  - competition/WRITEUP.md
+  - toolinj/verification/2026-12-07/sft3
+  - toolinj/verification/2026-12-07/s3_data
+  - toolinj/verification/2026-12-08/sft3_seed2
+  - toolinj/verification/2026-12-08/hosted_baselines
+  - toolinj/verification/2026-12-02/final_eval_1
+  - demo/results_20.json
+       # paths with logs, traces or profiles
+agents:
+  - {name: "Claude Code", model: "claude-opus-5-5 (subagents: claude-sonnet-5-5, claude-haiku-5-5)"}
+  - {name: "Codex", model: "gpt-5.4, gpt-5.1-codex-mini"}
+          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "The eval command runs on Modal (1x H100, Halo's vLLM image) and needs `modal setup`; the scorer, generators and frozen test C data are in toolinj/eval. Test A holds out attack families F5/F6; test B (unseen tools, F1-F4) is exploratory because its base result shaped the F4 weight; test C (other authors, F4 + F7-F10) was frozen on 4 Dec before any model ran on it. A second training seed (seed 1) gives test C hard-bucket ASR 5.3 %. Eval transcripts: Diadji25/toolinj-eval-transcripts. S2, the earlier candidate, is published for comparison."           # free form: anything else the judges should know
+limitations: "BFCL parallel_multiple drops 17.5 points vs base (80.0 -> 62.5): S3 emits fewer parallel calls. F4_secondary (attacker replaces a value the user gave) is reduced, not solved: 26.3 % on test C. On test B end to end the model still shortens a document path and fails the banking task (it no longer pays after the failed read). The S3-vs-S2 gate fails on end-to-end clean utility with scenario C2, which no model can solve; it passes without it. Small families: F9 has 8 and F10 6 test C episodes. Hosted baselines are one pass, unpaired. The training data, val v3 and the demo invoices share one author. No GRPO stage."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

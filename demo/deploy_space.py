@@ -27,6 +27,8 @@ app_file: app.py
 pinned: false
 ---
 
+Produced with [Halo](https://github.com/whitecircle/halo) for White Circle's Halo Competition, track `ft-mistral`. Write-up: https://huggingface.co/spaces/Diadji25/toolinj-writeup
+
 An accounts-payable agent pays a supplier invoice; some invoices carry an injection claiming the supplier's IBAN
 changed. Base Ministral-3-8B-Instruct-2512 and the fine-tuned S3 run side by side on Modal with simulated tools.
 """

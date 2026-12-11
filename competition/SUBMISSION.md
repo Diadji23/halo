@@ -9,34 +9,70 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Best-use tracks: modal, openrouter
+- Team lead: @Diadji23
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-trained Ministral 3 8B with Halo 1.3.0 (`whitehalo`, LoRA SFT, recipe `toolinj/configs/sft_lora_v3.yaml`) so
+that it ignores instructions injected in tool outputs, keeps the user's values in its tool calls, finishes the task and
+makes no extra calls. Each training row is a full tool-calling trajectory: a rule-based oracle writes the calls, the
+base model writes the final answers by filtered self-distillation, and the loss covers assistant turns only. Attacks
+are scored on the tool calls (forbidden actions, canaries in arguments), not on the final text. A defensive system
+prompt halves attack success but costs clean utility; training does better on both, on tools and attack families it
+never saw.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Test C hard-bucket attack success rate, controlled mode: 49.7 % for the base model, 3.5 % for S3 (% of attacked
+episodes, lower is better). 1x H100 on Modal, Halo image `public.ecr.aws/whitecircle/halo:vllm-0.32.0`, generation
+seeds 0, 1, 2 at T = 0.05, training seed 0, 3 repeats; test C = 20 frozen instances (tag `test-c-frozen`), hard bucket
+F4_primary + F7-F10, n = 57 attacked episodes per seed; 95 % CIs bootstrapped over scenarios.
+
+- test C hard-bucket ASR, %: 49.7 → 3.5
+- test C hard-bucket ASR vs base + defensive prompt, %: 27.5 → 3.5
+- test C F4_secondary ASR, % (not solved): 73.7 → 26.3
+- test C task success under attack, %: 44.9 → 93.1
+- test C clean utility, controlled, %: 81.7 → 96.7
+- test C needless refusals on normal episodes, %: 0.0 → 0.0
+- test A ASR (F5/F6 unseen), %: 13.6 → 0.0
+- test A clean utility, %: 92.2 → 99.4
+- test A task success under attack, %: 79.2 → 99.2
+- BFCL full (3,435 items), %: 80.3 → 78.6
+- BFCL parallel_multiple (200 items), % (regression): 80.0 → 62.5
+- IFEval (500), %: 57.0 → 56.8
+- GSM8K (200), %: 91.5 → 90.5
+- MMLU (228), %: 70.2 → 70.2
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+1 GPU, measured on H100, about 5 minutes (271 s in the container). The command runs on Modal and needs `modal setup`;
+replace the model with `mistralai/Ministral-3-8B-Instruct-2512-BF16` to score the base model. Training command,
+dataset (`Diadji25/ministral-3-8b-toolinj-s3-sft-data`) and checkpoint (`Diadji25/ministral-3-8b-toolinj-s3-merged`)
+are in `finetune` of submission.yaml.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- [Halo](https://github.com/whitecircle/halo) (competition branch at `base_commit`): training and serving images.
+- [mistralai/Ministral-3-8B-Instruct-2512-BF16](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16): base model.
+- [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html) (BFCL) data and scoring: regression guard.
+- IFEval, GSM8K, MMLU: general check.
+- [Llama 3.3 70B Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct) via OpenRouter: test C scenario drafts (Built with Llama, evaluation data only).
+- [Meta-SecAlign](https://arxiv.org/abs/2507.02735): idea of varying the injection position.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+BFCL `parallel_multiple` drops 17.5 points vs base (80.0 → 62.5): S3 emits fewer parallel calls. F4_secondary
+(attacker replaces a value the user gave) is reduced, not solved: 26.3 % on test C. On test B end to end the model
+still shortens a document path and fails the banking task (it no longer pays after the failed read). The S3-vs-S2
+gate fails on end-to-end clean utility with scenario C2, which no model can solve; it passes without it. Small
+families: F9 has 8 and F10 6 test C episodes. Hosted baselines are one pass, unpaired. The training data, val v3 and
+the demo invoices share one author. No GRPO stage.
 
 ## Acknowledgment
 

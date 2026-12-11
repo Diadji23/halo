@@ -44,15 +44,22 @@
 
 ## Left before submission (as of 8 Dec)
 
-- [ ] Redo the trajectories at the very end (the current session keeps growing): fresh copy of both folders (Claude Code project folder, `~/snap/codex/34/sessions/`), then
-      `python toolinj/redact_trajectories.py <dir> --literal <personal e-mail, without the domain suffix too>`, trufflehog,
-      a manual search, `tar -czf trajectories.tar.gz trajectories/`.
-- [ ] Upload the archive to an HF dataset repo, public at submission, and put its URL in `trajectories`.
-- [ ] `submission.yaml`: fill `title`, `description`, `partner_tracks` and `partner` (Modal, OpenRouter), `run.*`
-      (command, hardware H100, minutes), `result.*` (metric, unit, baseline, value, repeats, seed 0, conditions, points
-      with the unfavorable ones), `agents`, `builds_on`, `artifacts`, `notes`, `limitations`, `writeup`,
-      `finetune.post`, then `final_review: true` in the last commit.
-- [ ] `SUBMISSION.md`: fill every section, same numbers as the manifest, same commit.
+- [x] Trajectories redone on 11 Dec: fresh copy of the 12 Claude Code sessions (6 subagent logs, 6 tool-result
+      files; memory folder excluded) and the 4 Codex sessions; `redact_trajectories.py` with the personal e-mail (full
+      and local part): 5 `hf_` (the token revoked on 2 Dec and base64 blobs), 2 `sk-`, 50 presigned-URL parts, 297
+      e-mail occurrences; then 379 real third-party addresses (contributors' and services' e-mails from a `git log`)
+      replaced by `[REDACTED_EMAIL]`, synthetic eval addresses kept. trufflehog 3.100.1 (`filesystem
+      --no-verification`): 48 hits before, 50 after, all false positives (session UUIDs, digests, hashes, base64
+      blobs, `jdbc:mysql://localhost`). Manual search after: 0 HF, OpenRouter, `sk-`, GitHub, AWS, Modal tokens,
+      0 personal e-mail, 0 demo token value. `trajectories.tar.gz` 20.6 MB (62 MB unpacked). The session that made
+      the snapshot ends at the snapshot.
+- [x] Archive uploaded on 11 Dec to the PRIVATE dataset `Diadji25/toolinj-agent-trajectories` with a short card;
+      URL in `trajectories`.
+- [x] `submission.yaml` refilled on 11 Dec from the current official template (`halo/competition`, Dec 13 PT
+      cutoff text): every field except `finetune.post`, `partner.video`, `run.config` (the eval command takes no
+      config) and the optimization section; `final_review: false`. Still to do: `finetune.post`, then
+      `final_review: true` in the last commit.
+- [x] `SUBMISSION.md` filled on 11 Dec from the official template, same numbers as the manifest.
 - [x] Write-up page built on 8 Dec as the PRIVATE static Space `Diadji25/toolinj-writeup` by
       `python toolinj/publish_writeup.py --out <dir> --upload`: WRITEUP.md rendered to index.html with markdown-it-py, the
       figure served by absolute URL from the Space's own host (same origin, so it loads while the Space is private), repo links absolute to `github.com/Diadji23/halo` at branch `work`, and every HF
@@ -61,8 +68,14 @@
       public fork>`, upload, switch the Space to public, check the page and the figure without login, put the URL in
       `writeup`.
 - [ ] Post on X with the write-up link; put the URL in `finetune.post`.
-- [ ] Model and dataset cards: say they were trained with Halo for the White Circle Halo competition.
-- [ ] Switch to public: `Diadji25/ministral-3-8b-toolinj-s3-merged`, `-s3-lora`, `Diadji25/ministral-3-8b-toolinj-s3-sft-data`,
-      `Diadji25/toolinj-eval-transcripts`, the trajectories repo; decide for the S2 repos and the demo Space.
+- [x] Cards updated on 11 Dec (S2 merged and LoRA, S3 merged and LoRA, S3 SFT data, eval transcripts,
+      trajectories, demo Space; demo text also in `demo/deploy_space.py`): "Produced with Halo for White Circle's Halo
+      Competition, track `ft-mistral`", with the write-up link. All repos still private.
+- [ ] Switch to public (user's decision, exact list prepared on 11 Dec), then rerun `publish_writeup.py`:
+      models `Diadji25/ministral-3-8b-toolinj-s2-merged`, `Diadji25/ministral-3-8b-toolinj-s2-lora`,
+      `Diadji25/ministral-3-8b-toolinj-s3-merged`, `Diadji25/ministral-3-8b-toolinj-s3-lora`;
+      datasets `Diadji25/ministral-3-8b-toolinj-s3-sft-data`, `Diadji25/toolinj-eval-transcripts`,
+      `Diadji25/toolinj-agent-trajectories`; Spaces `Diadji25/invoice-injection-demo`, `Diadji25/toolinj-writeup`
+      (last, after the rebuild).
 - [ ] Push the final code to the public fork (`public`), identical to the last state of `origin/work`, before
       the cutoff, Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC, 8:59 AM CET); push nothing afterwards.
