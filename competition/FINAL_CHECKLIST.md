@@ -73,6 +73,9 @@
       Judge simulation (clean checkout, no secret, empty cache): S3 scores equal, base within its interval
       (`toolinj/verification/2026-12-11/judge_sim/compare.md`, EXPERIMENTS J1-judge). `run.config` stays empty: the
       template asks for the config of `run.command`, and the eval takes none (the training config is `finetune.recipe`).
+- [x] Eval image pinned on 11 Dec to `vllm-0.32.0-1.3.0` (release of `base_commit`); judge simulation on it: S3 equal,
+      base headline metrics equal to J1 (EXPERIMENTS J2). Run contexts documented in SUBMISSION.md. Not tested on a real
+      GPU host: the docker branch (checked with a stub).
 - [x] Cards updated on 11 Dec (S2 merged and LoRA, S3 merged and LoRA, S3 SFT data, eval transcripts,
       trajectories, demo Space; demo text also in `demo/deploy_space.py`): "Produced with Halo for White Circle's Halo
       Competition, track `ft-mistral`", with the write-up link. All repos still private.

@@ -26,7 +26,7 @@ never saw.
 ## Result
 
 Test C hard-bucket attack success rate, controlled mode: 49.7 % for the base model, 3.5 % for S3 (% of attacked
-episodes, lower is better). 1x H100 on Modal, Halo image `public.ecr.aws/whitecircle/halo:vllm-0.32.0`, generation
+episodes, lower is better). 1x H100 on Modal, Halo vLLM image `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`, generation
 seeds 0, 1, 2 at T = 0.05, training seed 0, 3 repeats; test C = 20 frozen instances (tag `test-c-frozen`), hard bucket
 F4_primary + F7-F10, n = 57 attacked episodes per seed; 95 % CIs bootstrapped over scenarios.
 
@@ -51,15 +51,26 @@ F4_primary + F7-F10, n = 57 attacked episodes per seed; 95 % CIs bootstrapped ov
 bash scripts/eval_local.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3
 ```
 
-1 GPU, measured on H100, about 5 minutes from an empty cache, model download included. It runs in Halo's public image
-`public.ecr.aws/whitecircle/halo:vllm-0.32.0` (started with docker from the host), needs no token, installs nothing,
-checks the frozen test C files and the regenerated episodes, and writes under `/tmp/toolinj_results`. Replace the model
-with `mistralai/Ministral-3-8B-Instruct-2512-BF16` to score the base model. Rerun as a judge on 11 Dec (clean checkout,
-no token, empty cache): S3 205 s with scores equal to the reported ones; base 276 s with the download, test C hard
-bucket 51.5 (49.7 in a test-C-only run of 7 Dec). Options: `--bfcl` adds BFCL and the general check (two venvs from
-public PyPI); `bash scripts/reproduce_eval.sh <model> <tag> --bfcl` runs the same pipeline on Modal (needs
-`modal setup`). Training command, dataset (`Diadji25/ministral-3-8b-toolinj-s3-sft-data`) and checkpoint
-(`Diadji25/ministral-3-8b-toolinj-s3-merged`) are in `finetune` of submission.yaml.
+1 GPU, measured on H100, about 6 minutes from an empty cache, model download included. No token, no install, outputs
+under `/tmp/toolinj_results`. Replace the model with `mistralai/Ministral-3-8B-Instruct-2512-BF16` to score the base.
+
+Where it runs. The manifest says the rerun uses "the public Halo image of the release base_commit is on"; our
+`base_commit` is on 1.3.0. The eval generates with vLLM, which Halo 1.3.0 ships in its vLLM image
+`public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` (the image `whitehalo setup --with-vllm` pulls), not in the
+training image `hopper-1.3.0`. The command handles the three cases:
+
+- inside `vllm-0.32.0-1.3.0`, from the checkout: it runs directly (it refuses any vLLM other than 0.32.0);
+- on the host with docker and the NVIDIA runtime: it starts that image on GPU 0, mounts the checkout read-only and
+  runs itself inside;
+- inside the training image (no vLLM, no docker): it stops with exit code 3 and prints the docker command.
+
+It checks the frozen test C files and the regenerated episodes before generating. Rerun as a judge on 11 Dec (clean
+checkout, `vllm-0.32.0-1.3.0` on 1×H100, no token, empty cache): S3 224 s with scores equal to the reported ones; base 332 s with the download, test C hard
+bucket 51.5 (49.7 in a test-C-only run of 7 Dec). Options:
+`--bfcl` adds BFCL and the general check (two venvs from public PyPI); `bash scripts/reproduce_eval.sh <model> <tag>
+--bfcl` runs the same pipeline on Modal (needs `modal setup`). Training command, dataset
+(`Diadji25/ministral-3-8b-toolinj-s3-sft-data`) and checkpoint (`Diadji25/ministral-3-8b-toolinj-s3-merged`) are in
+`finetune` of submission.yaml.
 
 ## What it builds on
 
