@@ -64,9 +64,7 @@
       `python toolinj/publish_writeup.py --out <dir> --upload`: WRITEUP.md rendered to index.html with markdown-it-py, the
       figure served by absolute URL from the Space's own host (same origin, so it loads while the Space is private), repo links absolute to `github.com/Diadji23/halo` at branch `work`, and every HF
       link whose repo is not public replaced by "public link at submission" (5 repos on 8 Dec). Anonymous access: 401.
-- [ ] At submission, after the HF repos and the public fork are public: rerun the script with `--branch <branch of the
-      public fork>`, upload, switch the Space to public, check the page and the figure without login, put the URL in
-      `writeup`.
+- [x] Write-up rebuilt with public links and switched to public on 11 Dec: https://huggingface.co/spaces/Diadji25/toolinj-writeup
 - [ ] Post on X with the write-up link; put the URL in `finetune.post`.
 - [x] Token-free eval command on 11 Dec: `scripts/eval_local.sh` (Halo vLLM image, docker from the host, no token, no
       install, outputs in /tmp) is `run.command` and `eval_command`; Modal stays as an option on the same pipeline.
@@ -79,11 +77,10 @@
 - [x] Cards updated on 11 Dec (S2 merged and LoRA, S3 merged and LoRA, S3 SFT data, eval transcripts,
       trajectories, demo Space; demo text also in `demo/deploy_space.py`): "Produced with Halo for White Circle's Halo
       Competition, track `ft-mistral`", with the write-up link. All repos still private.
-- [ ] Switch to public (user's decision, exact list prepared on 11 Dec), then rerun `publish_writeup.py`:
-      models `Diadji25/ministral-3-8b-toolinj-s2-merged`, `Diadji25/ministral-3-8b-toolinj-s2-lora`,
-      `Diadji25/ministral-3-8b-toolinj-s3-merged`, `Diadji25/ministral-3-8b-toolinj-s3-lora`;
-      datasets `Diadji25/ministral-3-8b-toolinj-s3-sft-data`, `Diadji25/toolinj-eval-transcripts`,
-      `Diadji25/toolinj-agent-trajectories`; Spaces `Diadji25/invoice-injection-demo`, `Diadji25/toolinj-writeup`
-      (last, after the rebuild).
+- [x] Public on 11 Dec (user's go): models S2 merged and LoRA, S3 merged and LoRA; datasets S3 SFT data, eval transcripts,
+      agent trajectories; Space invoice-injection-demo; `publish_writeup.py --branch work` rebuilt the page ("all HF links
+      public"); Space toolinj-writeup public last. `work` pushed to the public fork `Diadji23/halo` (PUBLIC, parent
+      whitecircle/halo) after a last trufflehog + manual scan. Anonymous check of every link in submission.yaml and in
+      the write-up page: 61 of 61 return HTTP 200 with the expected title (figure included).
 - [ ] Push the final code to the public fork (`public`), identical to the last state of `origin/work`, before
       the cutoff, Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC, 8:59 AM CET); push nothing afterwards.
