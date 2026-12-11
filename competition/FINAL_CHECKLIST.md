@@ -33,6 +33,14 @@
       adapter card said "r 8 / alpha 16", corrected to r 16 / alpha 32; all four cards now list the recipe values and
       the S2 cards say S2 was superseded by S3. README files only; weight hashes on HF unchanged (re-read after update).
 
+- [x] Git history scanned on 11 Dec (all 840 commits, every local and remote branch): trufflehog 3.88.0 `git`
+      (`--no-verification`): 38 hits, all false positives (HF revision hashes, `uv.lock` hashes, a `jdbc:mysql://localhost`
+      example, a `user:s3cret@127.0.0.1` test URL). Manual regex search of every diff and of the 4 `.gz` blobs: 0 HF,
+      OpenRouter, `sk-`, GitHub, AWS or Modal tokens, no demo token. The personal e-mail appears only as the author of
+      84 commits (metadata), nowhere in file content.
+- [x] WRITEUP.md §6 corrected on 11 Dec (stop F4 rows: 1 of 28 at 2 samples, 2 of 28 at 8, as in `distill_runs.md`);
+      private Space `Diadji25/toolinj-writeup` rebuilt and uploaded, still private.
+
 ## Left before submission (as of 8 Dec)
 
 - [ ] Redo the trajectories at the very end (the current session keeps growing): fresh copy of both folders (Claude Code project folder, `~/snap/codex/34/sessions/`), then
