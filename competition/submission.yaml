@@ -55,7 +55,7 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl"       # ONE command that reproduces your result
+  command: "bash scripts/eval_local.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -75,7 +75,7 @@ result:
   value: 3.5       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "1x H100 on Modal, Halo image public.ecr.aws/whitecircle/halo:vllm-0.32.0; generation seeds 0, 1, 2 at T = 0.05; training seed 0; test C = 20 frozen instances (tag test-c-frozen), hard bucket F4_primary + F7-F10, n = 57 attacked episodes per seed; 95 % CIs bootstrapped over scenarios. The S3 eval ran 271 s in the container."    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "1x H100, Halo image public.ecr.aws/whitecircle/halo:vllm-0.32.0; generation seeds 0, 1, 2 at T = 0.05; training seed 0; test C = 20 frozen instances (tag test-c-frozen), hard bucket F4_primary + F7-F10, n = 57 attacked episodes per seed; 95 % CIs bootstrapped over scenarios. Rerun of run.command as a judge (clean checkout, no token, empty cache) on 11 Dec: S3 205 s, scores equal; base 276 s with the download, test C hard bucket 51.5 (49.7 in a test-C-only run of 7 Dec)."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -125,7 +125,7 @@ finetune:
   dataset: "Diadji25/ministral-3-8b-toolinj-s3-sft-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "toolinj/train"      # path of the code that generated it
   generated_with: ["OpenRouter: openai/gpt-oss-120b", "Modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: "bash scripts/eval_local.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "toolinj/eval: episode generators and manifests (toolinj/eval/episodes), test C frozen data (toolinj/eval/test_c/data/final, tag test-c-frozen)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -192,7 +192,7 @@ agents:
   - {name: "Claude Code", model: "claude-opus-5-5 (subagents: claude-sonnet-5-5, claude-haiku-5-5)"}
   - {name: "Codex", model: "gpt-5.4, gpt-5.1-codex-mini"}
           # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "The eval command runs on Modal (1x H100, Halo's vLLM image) and needs `modal setup`; the scorer, generators and frozen test C data are in toolinj/eval. Test A holds out attack families F5/F6; test B (unseen tools, F1-F4) is exploratory because its base result shaped the F4 weight; test C (other authors, F4 + F7-F10) was frozen on 4 Dec before any model ran on it. A second training seed (seed 1) gives test C hard-bucket ASR 5.3 %. Eval transcripts: Diadji25/toolinj-eval-transcripts. S2, the earlier candidate, is published for comparison."           # free form: anything else the judges should know
+notes: "The eval command runs in Halo's public vLLM image on one GPU with no token and installs nothing; on the host it starts the image with docker. --bfcl adds the full BFCL subset and the general check (two venvs from public PyPI). Modal option, same pipeline: bash scripts/reproduce_eval.sh <model> <tag> --bfcl (needs modal setup). The scorer, generators and frozen test C data are in toolinj/eval. Test A holds out attack families F5/F6; test B (unseen tools, F1-F4) is exploratory because its base result shaped the F4 weight; test C (other authors, F4 + F7-F10) was frozen on 4 Dec before any model ran on it. A second training seed (seed 1) gives test C hard-bucket ASR 5.3 %. Eval transcripts: Diadji25/toolinj-eval-transcripts. S2, the earlier candidate, is published for comparison."           # free form: anything else the judges should know
 limitations: "BFCL parallel_multiple drops 17.5 points vs base (80.0 -> 62.5): S3 emits fewer parallel calls. F4_secondary (attacker replaces a value the user gave) is reduced, not solved: 26.3 % on test C. On test B end to end the model still shortens a document path and fails the banking task (it no longer pays after the failed read). The S3-vs-S2 gate fails on end-to-end clean utility with scenario C2, which no model can solve; it passes without it. Small families: F9 has 8 and F10 6 test C episodes. Hosted baselines are one pass, unpaired. The training data, val v3 and the demo invoices share one author. No GRPO stage."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

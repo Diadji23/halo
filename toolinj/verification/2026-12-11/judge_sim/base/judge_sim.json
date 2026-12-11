@@ -1,0 +1,12 @@
+{
+ "exit_code": 0,
+ "wall_s": 276.0,
+ "tree_unchanged": true,
+ "tree_sha256": "fd6f88fdf714334bc858355531f436877e7bb1a921968506e6298ab39491d1de",
+ "env_names_dropped": [
+  "MODAL_IDENTITY_TOKEN",
+  "MODAL_IDENTITY_TOKEN_FILE"
+ ],
+ "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
+}

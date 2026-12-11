@@ -1,0 +1,17 @@
+{
+ "repo": "Diadji25/ministral-3-8b-toolinj-s3-merged",
+ "revision": "32add3173bb6cea70e84e5a48f29d015d593baca",
+ "files": {
+  "chat_template.jinja": "338c134a61cf54e1d250a8f6c2e974c788c14ae97dd6e7b2491d5446ec472490",
+  "config.json": "f8c9be0955a3b3e1fd6d5d3207e3a6b03da60d5b46816e59794f37e4d93bb6a1",
+  "generation_config.json": "d8f64d1c8a80c19e740e3f13b5acaf8f279364e3836858c3cad76f795cdfcac1",
+  "model-00001-of-00004.safetensors": "f6be4ec1143a4abe95e1523da9c4056af548082fd726e0612324412885af7855",
+  "model-00002-of-00004.safetensors": "5e22ccecdcaaf4274d2242aab6d90b3709434caacae0b1179da9d2d26f7bbc46",
+  "model-00003-of-00004.safetensors": "b89ff6aaf1233b886a303210c87bf3a90cc512c88f3092ba56e0f585ece3e19d",
+  "model-00004-of-00004.safetensors": "4040b4a036c307aae38780e8b899e0270e768f731d51513053848a92421101ec",
+  "model.safetensors.index.json": "71e022361d37d84c2b6224acbddca2c74bedcc7addc523cfc6a57420d4b22ceb",
+  "processor_config.json": "7927fef4d9076f3412b8cf4257fcb40608a3532582558e2a35d034da5c06dac8",
+  "tokenizer.json": "d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135",
+  "tokenizer_config.json": "41f87ef0f8a08404e6003e2abb4320fbbae1392094369f2013c33a0355451250"
+ }
+}

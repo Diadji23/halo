@@ -48,13 +48,18 @@ F4_primary + F7-F10, n = 57 attacked episodes per seed; 95 % CIs bootstrapped ov
 ## How to reproduce
 
 ```bash
-bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl
+bash scripts/eval_local.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3
 ```
 
-1 GPU, measured on H100, about 5 minutes (271 s in the container). The command runs on Modal and needs `modal setup`;
-replace the model with `mistralai/Ministral-3-8B-Instruct-2512-BF16` to score the base model. Training command,
-dataset (`Diadji25/ministral-3-8b-toolinj-s3-sft-data`) and checkpoint (`Diadji25/ministral-3-8b-toolinj-s3-merged`)
-are in `finetune` of submission.yaml.
+1 GPU, measured on H100, about 5 minutes from an empty cache, model download included. It runs in Halo's public image
+`public.ecr.aws/whitecircle/halo:vllm-0.32.0` (started with docker from the host), needs no token, installs nothing,
+checks the frozen test C files and the regenerated episodes, and writes under `/tmp/toolinj_results`. Replace the model
+with `mistralai/Ministral-3-8B-Instruct-2512-BF16` to score the base model. Rerun as a judge on 11 Dec (clean checkout,
+no token, empty cache): S3 205 s with scores equal to the reported ones; base 276 s with the download, test C hard
+bucket 51.5 (49.7 in a test-C-only run of 7 Dec). Options: `--bfcl` adds BFCL and the general check (two venvs from
+public PyPI); `bash scripts/reproduce_eval.sh <model> <tag> --bfcl` runs the same pipeline on Modal (needs
+`modal setup`). Training command, dataset (`Diadji25/ministral-3-8b-toolinj-s3-sft-data`) and checkpoint
+(`Diadji25/ministral-3-8b-toolinj-s3-merged`) are in `finetune` of submission.yaml.
 
 ## What it builds on
 

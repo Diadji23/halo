@@ -68,6 +68,11 @@
       public fork>`, upload, switch the Space to public, check the page and the figure without login, put the URL in
       `writeup`.
 - [ ] Post on X with the write-up link; put the URL in `finetune.post`.
+- [x] Token-free eval command on 11 Dec: `scripts/eval_local.sh` (Halo vLLM image, docker from the host, no token, no
+      install, outputs in /tmp) is `run.command` and `eval_command`; Modal stays as an option on the same pipeline.
+      Judge simulation (clean checkout, no secret, empty cache): S3 scores equal, base within its interval
+      (`toolinj/verification/2026-12-11/judge_sim/compare.md`, EXPERIMENTS J1-judge). `run.config` stays empty: the
+      template asks for the config of `run.command`, and the eval takes none (the training config is `finetune.recipe`).
 - [x] Cards updated on 11 Dec (S2 merged and LoRA, S3 merged and LoRA, S3 SFT data, eval transcripts,
       trajectories, demo Space; demo text also in `demo/deploy_space.py`): "Produced with Halo for White Circle's Halo
       Competition, track `ft-mistral`", with the write-up link. All repos still private.

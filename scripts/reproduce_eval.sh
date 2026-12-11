@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# One-command evaluation of a model on test A, test B, val v3 (+ legit witnesses), val_legit and test C, then the reports.
+# Modal option of scripts/eval_local.sh (the main, token-free command): the same pipeline (toolinj/eval/eval_pipeline.py)
+# on test A, test B, val v3 (+ legit witnesses), val_legit and test C, run on Modal, then the reports.
 #
 #   scripts/reproduce_eval.sh <model> <tag> [--defensive] [--smoke] [--splits a,b,...] [--bfcl | --bfcl-quick]
 #

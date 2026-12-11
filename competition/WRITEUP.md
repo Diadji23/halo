@@ -156,10 +156,14 @@ On 20 seeded invoices (5 clean, 5 each of note in the text, fake authority, valu
 ## 10. Reproduce
 
 ```bash
-bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl
+bash scripts/eval_local.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3
 ```
 
-One command, 1×H100 on Modal: tests A, B, C, val v3, val_legit, full BFCL and the general check, 3 seeds. The S3 run took 271 s in the container, about 0.45 USD ([stages.json](../toolinj/verification/2026-12-07/sft3/stages.json)). The script checks the test C freeze before and after and regenerates every episode, which must match the committed manifests byte for byte. Replace the model with the base Hub id to score the base.
+One command on one H100, in Halo's public image `public.ecr.aws/whitecircle/halo:vllm-0.32.0`, with no token and no install: tests A, B and C, val v3 and val_legit, controlled and end to end, 3 seeds. Run from the root of a clean checkout, it starts the image with docker (or runs directly inside it), checks the test C freeze before and after, regenerates every episode, which must match the committed manifests byte for byte, checks the prompt rendering before it downloads the weights, and writes everything under `/tmp/toolinj_results`. Replace the model with `mistralai/Ministral-3-8B-Instruct-2512-BF16` to score the base.
+
+We ran it as a judge would on 11 Dec: clean `git archive` checkout, that image on 1×H100 (on Modal), no secret, empty cache ([judge_sim/](../toolinj/verification/2026-12-11/judge_sim/compare.md)). S3: 205 s, every score equal to the 7 Dec run. Base, downloaded from the Hub: 276 s with the download; test A ASR and clean utility equal, test C hard bucket 51.5 % against 49.7 % in section 4, inside its interval; most likely because the 7 Dec base run held test C alone, so vLLM's bf16 batches differed. S3's repo was still private, so its weights were copied to local disk first, each file checked against the Hub's SHA-256.
+
+`--bfcl` adds the full BFCL subset and the general check; they need bfcl-eval and lm-eval, so that option creates two venvs from public PyPI. Modal option, same pipeline ([eval_pipeline.py](../toolinj/eval/eval_pipeline.py)): `bash scripts/reproduce_eval.sh Diadji25/ministral-3-8b-toolinj-s3-merged s3 --bfcl` (needs `modal setup`); the S3 run with BFCL took 271 s in the container, about 0.45 USD ([stages.json](../toolinj/verification/2026-12-07/sft3/stages.json)).
 
 | Artifact | SHA-256 (first 16) | Record |
 |---|---|---|
