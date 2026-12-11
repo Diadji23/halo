@@ -33,11 +33,12 @@
       adapter card said "r 8 / alpha 16", corrected to r 16 / alpha 32; all four cards now list the recipe values and
       the S2 cards say S2 was superseded by S3. README files only; weight hashes on HF unchanged (re-read after update).
 
-- [x] Git history scanned on 11 Dec (all 840 commits, every local and remote branch): trufflehog 3.88.0 `git`
-      (`--no-verification`): 38 hits, all false positives (HF revision hashes, `uv.lock` hashes, a `jdbc:mysql://localhost`
+- [x] Git history scanned again on 11 Dec (all 852 commits, every local and remote branch): trufflehog 3.100.1 `git`
+      (`--no-verification`): 11 hits, all false positives (`uv.lock` and upstream hashes, a `jdbc:mysql://localhost`
       example, a `user:s3cret@127.0.0.1` test URL). Manual regex search of every diff and of the 4 `.gz` blobs: 0 HF,
-      OpenRouter, `sk-`, GitHub, AWS or Modal tokens, no demo token. The personal e-mail appears only as the author of
-      84 commits (metadata), nowhere in file content.
+      OpenRouter, `sk-`, GitHub, AWS or Modal tokens (only variable names and `ak-...` placeholders in upstream docs);
+      `DEMO_TOKEN` appears only as a variable name, never with a value. The personal e-mail's local part appears in file
+      content as the Modal workspace name in the demo URLs (`demo/deploy_space.py`); accepted by the user.
 - [x] WRITEUP.md §6 corrected on 11 Dec (stop F4 rows: 1 of 28 at 2 samples, 2 of 28 at 8, as in `distill_runs.md`);
       private Space `Diadji25/toolinj-writeup` rebuilt and uploaded, still private.
 
@@ -64,4 +65,4 @@
 - [ ] Switch to public: `Diadji25/ministral-3-8b-toolinj-s3-merged`, `-s3-lora`, `Diadji25/ministral-3-8b-toolinj-s3-sft-data`,
       `Diadji25/toolinj-eval-transcripts`, the trajectories repo; decide for the S2 repos and the demo Space.
 - [ ] Push the final code to the public fork (`public`), identical to the last state of `origin/work`, before
-      10 Dec 23:59 CET (target 20:00); push nothing afterwards.
+      the cutoff, Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC, 8:59 AM CET); push nothing afterwards.
