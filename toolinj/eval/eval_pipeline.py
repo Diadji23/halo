@@ -1,7 +1,7 @@
 """Score one model end to end on one GPU: regenerate the episodes and check them against the committed manifests, check
 the prompt rendering, download the weights, play every episode (3 seeds), optionally run BFCL and the general check.
 
-Runs inside Halo's vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0), from toolinj/eval, with public models
+Runs inside Halo's vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0), from toolinj/eval, with public models
 only and no token. scripts/eval_local.sh (main path) and toolinj/modal/eval_modal.py (Modal option) both call it.
 
     python3 eval_pipeline.py --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --work /tmp/toolinj_work

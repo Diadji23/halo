@@ -20,7 +20,7 @@ from pathlib import Path
 
 import modal
 
-IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0"
+IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"  # the vLLM image of release 1.3.0, the release base_commit is on
 OUTPUTS = ["scores.json", "report.md", "report.json", "report_test_c_gate.md", "report_test_c_gate.json", "stages.json", "episodes_manifest.json"]
 
 app = modal.App("toolinj-judge-sim")

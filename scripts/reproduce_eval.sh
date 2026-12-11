@@ -5,7 +5,7 @@
 #   scripts/reproduce_eval.sh <model> <tag> [--defensive] [--smoke] [--splits a,b,...] [--bfcl | --bfcl-quick]
 #
 # <model>: a Hub id (e.g. mistralai/Ministral-3-8B-Instruct-2512-BF16) or a merged checkpoint on the Modal Volume
-# (e.g. /cache/models/sft2-checkpoint-273). Runs on Halo's vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0),
+# (e.g. /cache/models/sft2-checkpoint-273). Runs on Halo's vLLM image (public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0),
 # controlled + end-to-end, seeds 0/1/2, T = 0.05, on 1 H100 (Modal; needs `modal setup` and, for gated models, a token).
 # Results: $TOOLINJ_RESULTS/<tag>/ (default ~/toolinj_results): scores.json, transcripts.jsonl, report.md/json (every split and
 # mode, 95 % CI bootstrapped over scenarios), report_test_c_gate.md/json (hard bucket, utility, per scenario).

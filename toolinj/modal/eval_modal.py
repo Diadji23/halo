@@ -21,7 +21,7 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]  # toolinj/
 # TOOLINJ_EVAL_IMAGE=halo runs on Halo's own vLLM image (same vLLM 0.32.0, Halo's serving patches); the default is the
 # official image used for the exploratory runs. The two are never mixed within one paired comparison.
-VLLM_IMAGES = {"official": "vllm/vllm-openai:v0.32.0", "halo": "public.ecr.aws/whitecircle/halo:vllm-0.32.0"}
+VLLM_IMAGES = {"official": "vllm/vllm-openai:v0.32.0", "halo": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"}
 IMAGE_NAME = os.environ.get("TOOLINJ_EVAL_IMAGE", "official")
 VLLM_IMAGE = VLLM_IMAGES[IMAGE_NAME]
 app = modal.App("toolinj-eval")
